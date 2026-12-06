@@ -456,9 +456,7 @@
             }
         }
 
-        const PAYOS_API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port === '8000'
-            ? ''
-            : 'http://localhost:8000';
+        const PAYOS_GAS_URL = 'https://script.google.com/macros/s/AKfycbwXRFa3ROlXcfMf0Y89oRQL9Yjpj_xxH2sZrM7c28miSmKV9624PstVHNv5ohBq2R9bsg/exec';
         let activePayOsOrderCode = null;
         let activePayOsSignature = '';
         let payOsPollInterval = null;
@@ -480,7 +478,8 @@
                     return;
                 }
                 try {
-                    const res = await fetch(`${PAYOS_API_BASE}/api/payos/status?orderCode=${encodeURIComponent(orderCode)}`);
+                    const statusUrl = `${PAYOS_GAS_URL}?action=status&orderCode=${encodeURIComponent(orderCode)}&_t=${Date.now()}`;
+                    const res = await fetch(statusUrl);
                     if (!res.ok) return;
                     const json = await res.json();
                     const st = String(json?.data?.status || '').toUpperCase();
@@ -515,23 +514,21 @@
 
             stopPayOsPolling();
             payOsModeActive = false;
-            setQrAutoStatus('waiting', 'Đang kết nối cổng thanh toán payOS...');
+            setQrAutoStatus('waiting', 'Đang tạo mã thanh toán payOS (MB Bank)...');
 
             const numericCode = Number(String(Date.now()).slice(-9));
             const shortDesc = String(currentTransferRef || `DH${numericCode}`).slice(0, 9);
 
             try {
-                const res = await fetch(`${PAYOS_API_BASE}/api/payos/create`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        amount,
-                        orderCode: numericCode,
-                        description: shortDesc,
-                        returnUrl: window.location.href,
-                        cancelUrl: window.location.href
-                    })
+                const qs = new URLSearchParams({
+                    action: 'create',
+                    amount: String(amount),
+                    orderCode: String(numericCode),
+                    description: shortDesc,
+                    returnUrl: window.location.href,
+                    cancelUrl: window.location.href
                 });
+                const res = await fetch(`${PAYOS_GAS_URL}?${qs.toString()}`);
                 const json = await res.json();
                 if (res.ok && json && json.code === '00' && json.data) {
                     const d = json.data;
@@ -569,13 +566,13 @@
                         qrExpiresAt = Date.now() + QR_EXPIRE_SECONDS * 1000;
                     }
                     startQrCountdown();
-                    setQrAutoStatus('waiting', 'Đang kết nối payOS (MB Bank)... Chuyển khoản xong hệ thống tự động xác nhận ngay.');
+                    setQrAutoStatus('waiting', 'Đã kết nối payOS (MB Bank)... Chuyển khoản xong hệ thống tự động xác nhận ngay.');
                     startPayOsPolling(d.orderCode);
                     return;
                 }
-                setQrAutoStatus('waiting', `payOS trả về: ${json?.desc || 'Không tạo được mã'} · Đang dùng VietQR dự phòng.`);
+                setQrAutoStatus('waiting', `payOS báo: ${json?.desc || 'Không tạo được mã'} · Vui lòng kiểm tra lại cấu hình.`);
             } catch (err) {
-                setQrAutoStatus('waiting', 'Đang chờ thanh toán (Chạy python3 payos_server.py để tự động nhận tiền thật).');
+                setQrAutoStatus('waiting', 'Không thể kết nối cầu nối payOS. Vui lòng thử lại hoặc dùng nút Demo.');
             }
         }
 
