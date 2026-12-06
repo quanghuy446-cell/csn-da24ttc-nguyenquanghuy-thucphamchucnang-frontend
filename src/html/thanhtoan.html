@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Thanh Toán Đơn Hàng - An Tâm Mart</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="src/giaodien.css">
+    <link rel="stylesheet" href="../css/giaodien.css">
 </head>
 <body>
     <div class="sticky-top shadow-sm">
@@ -13,7 +13,7 @@
             <div class="container">
                 <div class="row align-items-center justify-content-between">
                     <div class="col-md-6 d-flex align-items-center">
-                        <a href="index.html" class="logo-text">An Tâm Mart</a>
+                        <a href="../../index.html" class="logo-text">An Tâm Mart</a>
                         <span class="text-muted ms-3 fs-6">| Thanh toán đơn hàng</span>
                     </div>
                     <div class="col-md-4 text-end">
@@ -97,31 +97,12 @@
                         <input class="form-check-input" type="radio" name="paymentMethod" id="cod" checked onchange="toggleBankInfo()">
                         <label class="form-check-label fw-bold ms-2" for="cod">Thanh toán khi nhận hàng (COD)</label>
                     </div>
-                    <div class="form-check border p-3 rounded bg-light">
-                        <input class="form-check-input" type="radio" name="paymentMethod" id="bank" onchange="toggleBankInfo()">
-                        <label class="form-check-label fw-bold ms-2" for="bank">Chuyển khoản ngân hàng</label>
-                    </div>
-                    <div id="bankInfoBox" class="alert alert-light border mt-3 mb-0 small" style="display: none;">
-                        <div class="row g-3 align-items-center">
-                            <div class="col-sm-5 text-center">
-                                <div class="bg-white border rounded-3 p-2 d-inline-block shadow-sm">
-                                    <img id="vietQrImg" src="images/qr-thanhtoan.jpg" alt="Mã QR chuyển khoản Sacombank" style="width: 190px; max-width: 100%; height: auto; border-radius: 8px;" onload="this.style.display='inline-block'; document.getElementById('qrFallbackText').style.display='none';" onerror="this.style.display='none'; document.getElementById('qrFallbackText').style.display='block';">
-                                    <div id="qrFallbackText" class="text-muted small p-2" style="display: none;">Quét QR qua app ngân hàng hoặc chuyển khoản theo thông tin bên cạnh.</div>
-                                </div>
-                                <div class="text-muted mt-1" style="font-size: 11px;">Quét VietQR / Napas 247 tự động điền số tiền</div>
-                            </div>
-                            <div class="col-sm-7">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="fw-bold text-success">Thông tin chuyển khoản</span>
-                                    <button type="button" class="btn btn-outline-success btn-sm py-0 px-2" style="font-size: 11px;" onclick="copyBankAccount()">Sao chép STK</button>
-                                </div>
-                                <div class="mb-1">Ngân hàng: <strong>Sacombank</strong></div>
-                                <div class="mb-1">Số tài khoản: <strong class="text-dark">04005544744006</strong></div>
-                                <div class="mb-1">Chủ tài khoản: <strong>NGUYEN QUANG HUY</strong></div>
-                                <div class="mb-1">Số tiền: <strong class="text-danger" id="bankTransferAmount">0đ</strong></div>
-                                <div class="mb-1">Nội dung CK: <strong class="text-success" id="bankTransferContent">THANHTOAN</strong></div>
-                                <div class="text-muted mt-2" style="font-size: 12px;">Đơn hàng sẽ được xử lý ngay sau khi cửa hàng xác nhận đã nhận được tiền.</div>
-                            </div>
+                    <div id="bankOptionWrap" class="form-check border p-3 rounded bg-light">
+                        <input class="form-check-input" type="radio" name="paymentMethod" id="bank" onchange="toggleBankInfo(true)">
+                        <label class="form-check-label fw-bold ms-2" for="bank">Chuyển khoản ngân hàng (VietQR / Napas 247)</label>
+                        <div id="bankSelectedHint" class="mt-2 pt-2 border-top d-flex flex-wrap justify-content-between align-items-center gap-2 small" style="display: none !important;">
+                            <span class="text-muted">MB Bank (VietQR) · ND: <strong class="text-success" id="bankTransferContent">DH</strong></span>
+                            <button type="button" class="btn btn-outline-success btn-sm py-0 px-2 fw-semibold" style="font-size: 11px;" onclick="submitOrder()">Mở lại mã QR</button>
                         </div>
                     </div>
 
@@ -141,14 +122,7 @@
                     </h5>
                     <div id="summaryItemsList" style="max-height: 290px; overflow-y: auto; padding-right: 6px;"></div>
 
-                    <div class="mb-3 pt-2">
-                        <label class="form-label small fw-bold">Mã giảm giá</label>
-                        <div class="input-group input-group-sm">
-                            <input type="text" id="checkoutVoucherInput" class="form-control text-uppercase" placeholder="Nhập mã giảm giá">
-                            <button type="button" class="btn btn-outline-success fw-semibold" onclick="applyCheckoutVoucher()">Áp dụng</button>
-                        </div>
-                        <div id="checkoutVoucherMsg" class="small mt-1"></div>
-                    </div>
+                    <div class="mb-3 pt-2" id="checkoutVoucherBox"></div>
 
                     <div class="d-flex justify-content-between mb-2 small text-muted">
                         <span>Tạm tính:</span>
@@ -177,42 +151,75 @@
 
     <!-- MODAL XÁC NHẬN CHUYỂN KHOẢN QR -->
     <div class="modal fade" id="bankPaymentModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-                <div class="modal-header bg-success text-white border-0 py-3 px-4">
-                    <h5 class="modal-title fw-bold fs-6 m-0">Thanh Toán Chuyển Khoản Ngân Hàng</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        <div class="modal-dialog modal-dialog-centered modal-lg qr-pay-dialog">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header qr-pay-header d-flex align-items-center justify-content-between gap-2">
+                    <div>
+                        <h5 class="modal-title fw-bold fs-6 m-0">Thanh Toán Chuyển Khoản VietQR</h5>
+                        <div class="opacity-75" style="font-size: 12px;">Quét mã bằng ứng dụng ngân hàng để tự động điền thông tin</div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <div id="qrCountdownWrap" class="qr-pay-timer">
+                            <span>Hết hạn:</span>
+                            <span id="qrCountdownText" class="fw-bold" style="font-variant-numeric: tabular-nums;">15:00</span>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white m-0" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
                 </div>
-                <div class="modal-body p-4 text-center">
-                    <p class="small text-muted mb-3">Vui lòng quét mã QR bên dưới bằng ứng dụng ngân hàng để thanh toán, sau đó nhấn xác nhận.</p>
-                    <div class="bg-white border rounded-3 p-2 d-inline-block shadow-sm mb-3">
-                        <img src="images/qr-thanhtoan.jpg" alt="Mã QR Sacombank" style="width: 210px; max-width: 100%; height: auto; border-radius: 8px;">
-                    </div>
-                    <div class="bg-light rounded-3 p-3 text-start small border mb-3">
-                        <div class="d-flex justify-content-between mb-1">
-                            <span class="text-muted">Ngân hàng:</span>
-                            <strong class="text-dark">Sacombank</strong>
+                <div class="modal-body p-4" style="max-height: 82vh; overflow-y: auto;">
+                    <div class="row g-4 align-items-stretch">
+                        <div class="col-md-5">
+                            <div class="qr-pay-stage">
+                                <div class="qr-pay-frame">
+                                    <img id="qrModalImg" src="" alt="Mã VietQR MB Bank" style="width: 215px; max-width: 100%; height: auto; border-radius: 8px; transition: filter 0.25s ease, opacity 0.25s ease;" onerror="handleQrFallback(this)">
+                                    <div id="qrExpiredOverlay" class="position-absolute top-0 start-0 w-100 h-100 d-none flex-column align-items-center justify-content-center rounded-3 p-3" style="background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(2px);">
+                                        <div class="fw-bold text-danger mb-1" style="font-size: 14px;">Mã QR đã hết hạn</div>
+                                        <div class="text-muted mb-3" style="font-size: 12px;">Tạo mã mới để tiếp tục</div>
+                                        <button type="button" class="btn btn-success btn-sm fw-semibold px-3 py-2" onclick="regenerateBankQr()">Tạo mã QR mới</button>
+                                    </div>
+                                </div>
+                                <div class="text-muted mt-3" style="font-size: 11.5px; line-height: 1.4;">Hỗ trợ Napas 247 · Quét là điền sẵn số tiền &amp; nội dung</div>
+                            </div>
                         </div>
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="text-muted">Số tài khoản:</span>
-                            <span><strong class="text-dark">04005544744006</strong> <button type="button" class="btn btn-outline-success btn-sm py-0 px-2 ms-1" style="font-size: 11px;" onclick="copyBankAccount()">Sao chép</button></span>
+                        <div class="col-md-7 d-flex flex-column justify-content-between gap-3">
+                            <div class="qr-pay-info-card">
+                                <div class="qr-pay-row">
+                                    <span class="qr-pay-label">Ngân hàng</span>
+                                    <strong class="text-dark text-end" id="qrModalBankName">MB Bank (Quân Đội)</strong>
+                                </div>
+                                <div class="qr-pay-row">
+                                    <span class="qr-pay-label">Chủ tài khoản</span>
+                                    <strong class="text-dark text-end" id="qrModalAccountName">NGUYEN QUANG HUY</strong>
+                                </div>
+                                <div class="qr-pay-row">
+                                    <span class="qr-pay-label">Số tài khoản</span>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <strong class="text-dark" id="qrModalAccountNo">04005544744006</strong>
+                                        <button type="button" class="qr-pay-copy-btn" onclick="copyBankAccount()">Sao chép</button>
+                                    </div>
+                                </div>
+                                <div class="qr-pay-row">
+                                    <span class="qr-pay-label">Số tiền</span>
+                                    <strong class="text-danger fs-5" id="qrModalAmount">0đ</strong>
+                                </div>
+                                <div class="qr-pay-row">
+                                    <span class="qr-pay-label">Nội dung CK</span>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="qr-pay-code-pill" id="qrModalContent">DH</span>
+                                        <button type="button" class="qr-pay-copy-btn" onclick="copyTransferContent()">Sao chép</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="qrAutoStatusBar" class="qr-pay-status-bar">
+                                <span id="qrStatusSpinner" class="spinner-border spinner-border-sm flex-shrink-0" role="status" aria-hidden="true"></span>
+                                <span id="qrStatusCheck" class="d-none fw-bold" style="font-size: 1rem;">&#10003;</span>
+                                <span id="qrStatusText">Đang chờ thanh toán... Hệ thống sẽ tự động xác nhận ngay khi nhận được tiền.</span>
+                            </div>
+                            <div class="d-flex align-items-center justify-content-between gap-2 mt-auto pt-1">
+                                <button type="button" id="btnDemoBankPaid" class="qr-pay-demo-btn" onclick="simulateBankTransferReceived()">Giả lập đã nhận tiền (Demo)</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm fw-semibold px-3 py-2" data-bs-dismiss="modal">Đóng</button>
+                            </div>
                         </div>
-                        <div class="d-flex justify-content-between mb-1">
-                            <span class="text-muted">Chủ tài khoản:</span>
-                            <strong class="text-dark">NGUYEN QUANG HUY</strong>
-                        </div>
-                        <div class="d-flex justify-content-between mb-1">
-                            <span class="text-muted">Số tiền cần chuyển:</span>
-                            <strong class="text-danger fs-6" id="qrModalAmount">0đ</strong>
-                        </div>
-                        <div class="d-flex justify-content-between">
-                            <span class="text-muted">Nội dung CK:</span>
-                            <strong class="text-success" id="qrModalContent">THANHTOAN</strong>
-                        </div>
-                    </div>
-                    <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-outline-secondary flex-fill fw-semibold py-2" data-bs-dismiss="modal">Quay lại</button>
-                        <button type="button" class="btn btn-success flex-fill fw-bold py-2" onclick="confirmBankTransferDone()">Tôi đã chuyển khoản xong</button>
                     </div>
                 </div>
             </div>
@@ -269,8 +276,8 @@
     <footer></footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="src/dulieu-sanpham.js"></script>
-    <script src="src/dungchung.js"></script>
+    <script src="../js/dulieu-sanpham.js"></script>
+    <script src="../js/dungchung.js"></script>
     <script>
         const API_V2_BASE = 'https://provinces.open-api.vn/api/v2';
         const provinceSelect = document.getElementById('provinceSelect');
@@ -303,38 +310,410 @@
             checkoutAlert.classList.add('d-none');
         }
 
+        const VIETQR_CONFIG = {
+            bankBin: '970422',
+            accountNo: '04005544744006',
+            accountName: 'NGUYEN QUANG HUY',
+            template: 'compact2',
+            fallbackImg: '../assets/images/qr-thanhtoan.jpg'
+        };
+
+        const QR_EXPIRE_SECONDS = 15 * 60;
+        let lastCartSignature = '';
+        let currentTransferRef = '';
+        let qrExpiresAt = 0;
+        let qrCountdownInterval = null;
+        let isQrExpired = false;
+
+        function getShortAccountTag() {
+            const email = (getCurrentUserEmail() || document.getElementById('cusEmail')?.value || 'guest').trim().toLowerCase();
+            let h = 2166136261;
+            for (let i = 0; i < email.length; i++) {
+                h ^= email.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return 'U' + ((h >>> 0) % 1296).toString(36).toUpperCase().padStart(2, '0');
+        }
+
+        function getUniqueTransferContent(forceNew = false) {
+            const items = getCartItems();
+            const userTag = getShortAccountTag();
+            const sig = userTag + '|' + currentGrandTotal + '|' + items.map(it => `${it.id}x${it.qty}`).join('|');
+            if (forceNew || !currentTransferRef || sig !== lastCartSignature) {
+                lastCartSignature = sig;
+                const now = new Date();
+                const yy = String(now.getFullYear()).slice(-2);
+                const mm = String(now.getMonth() + 1).padStart(2, '0');
+                const dd = String(now.getDate()).padStart(2, '0');
+                const datePart = `${yy}${mm}${dd}`;
+                const existingCodes = new Set(
+                    (JSON.parse(localStorage.getItem('ordersList')) || [])
+                        .flatMap(o => [String(o.orderCode || ''), String(o.transferNote || '')])
+                        .map(s => s.replace(/^#/, '').toUpperCase())
+                );
+                if (currentTransferRef) existingCodes.add(currentTransferRef.toUpperCase());
+                let candidate = '';
+                do {
+                    const seq = (window.crypto && window.crypto.getRandomValues)
+                        ? (window.crypto.getRandomValues(new Uint32Array(1))[0] % 900 + 100)
+                        : Math.floor(100 + Math.random() * 900);
+                    candidate = `DH${datePart}${seq}`;
+                } while (existingCodes.has(candidate));
+                currentTransferRef = candidate;
+                qrExpiresAt = Date.now() + QR_EXPIRE_SECONDS * 1000;
+                isQrExpired = false;
+            }
+            return currentTransferRef;
+        }
+
+        function stopQrCountdown() {
+            if (qrCountdownInterval) {
+                clearInterval(qrCountdownInterval);
+                qrCountdownInterval = null;
+            }
+        }
+
+        function setQrAutoStatus(mode, message) {
+            const bar = document.getElementById('qrAutoStatusBar');
+            const spinner = document.getElementById('qrStatusSpinner');
+            const check = document.getElementById('qrStatusCheck');
+            const txt = document.getElementById('qrStatusText');
+            const demoBtn = document.getElementById('btnDemoBankPaid');
+            if (!bar) return;
+            bar.classList.remove('is-paid', 'is-expired');
+            if (mode === 'paid') {
+                bar.classList.add('is-paid');
+                if (spinner) spinner.classList.add('d-none');
+                if (check) check.classList.remove('d-none');
+                if (demoBtn) demoBtn.disabled = true;
+            } else if (mode === 'expired') {
+                bar.classList.add('is-expired');
+                if (spinner) spinner.classList.add('d-none');
+                if (check) check.classList.add('d-none');
+                if (demoBtn) demoBtn.disabled = true;
+            } else {
+                if (spinner) spinner.classList.remove('d-none');
+                if (check) check.classList.add('d-none');
+                if (demoBtn) demoBtn.disabled = false;
+            }
+            if (txt && message) txt.textContent = message;
+        }
+
+        function renderQrCountdownState() {
+            const wrap = document.getElementById('qrCountdownWrap');
+            const textEl = document.getElementById('qrCountdownText');
+            const imgEl = document.getElementById('qrModalImg');
+            const overlay = document.getElementById('qrExpiredOverlay');
+            if (!qrExpiresAt) qrExpiresAt = Date.now() + QR_EXPIRE_SECONDS * 1000;
+
+            const remainingMs = Math.max(0, qrExpiresAt - Date.now());
+            const remainingSec = Math.ceil(remainingMs / 1000);
+            const mins = String(Math.floor(remainingSec / 60)).padStart(2, '0');
+            const secs = String(remainingSec % 60).padStart(2, '0');
+
+            if (textEl) textEl.textContent = `${mins}:${secs}`;
+
+            if (remainingSec <= 0) {
+                isQrExpired = true;
+                stopQrCountdown();
+                if (wrap) {
+                    wrap.classList.remove('is-warning');
+                    wrap.classList.add('is-expired');
+                }
+                if (imgEl) {
+                    imgEl.style.filter = 'blur(5px)';
+                    imgEl.style.opacity = '0.35';
+                }
+                if (overlay) {
+                    overlay.classList.remove('d-none');
+                    overlay.classList.add('d-flex');
+                }
+                setQrAutoStatus('expired', 'Mã QR đã hết hiệu lực. Vui lòng tạo mã mới để tiếp tục thanh toán.');
+            } else {
+                isQrExpired = false;
+                const isLow = remainingSec <= 120;
+                if (wrap) {
+                    wrap.classList.remove('is-expired');
+                    wrap.classList.toggle('is-warning', isLow);
+                }
+                if (imgEl) {
+                    imgEl.style.filter = 'none';
+                    imgEl.style.opacity = '1';
+                }
+                if (overlay) {
+                    overlay.classList.add('d-none');
+                    overlay.classList.remove('d-flex');
+                }
+                setQrAutoStatus('waiting', 'Đang chờ thanh toán... Hệ thống sẽ tự động xác nhận ngay khi nhận được tiền.');
+            }
+        }
+
+        function startQrCountdown() {
+            stopQrCountdown();
+            renderQrCountdownState();
+            if (!isQrExpired) {
+                qrCountdownInterval = setInterval(renderQrCountdownState, 1000);
+            }
+        }
+
+        const PAYOS_API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port === '8000'
+            ? ''
+            : 'http://localhost:8000';
+        let activePayOsOrderCode = null;
+        let activePayOsSignature = '';
+        let payOsPollInterval = null;
+        let payOsModeActive = false;
+
+        function stopPayOsPolling() {
+            if (payOsPollInterval) {
+                clearInterval(payOsPollInterval);
+                payOsPollInterval = null;
+            }
+        }
+
+        function startPayOsPolling(orderCode) {
+            stopPayOsPolling();
+            if (!orderCode) return;
+            payOsPollInterval = setInterval(async () => {
+                if (isQrExpired || isSimulatingPayment) {
+                    stopPayOsPolling();
+                    return;
+                }
+                try {
+                    const res = await fetch(`${PAYOS_API_BASE}/api/payos/status?orderCode=${encodeURIComponent(orderCode)}`);
+                    if (!res.ok) return;
+                    const json = await res.json();
+                    const st = String(json?.data?.status || '').toUpperCase();
+                    if (st === 'PAID') {
+                        stopPayOsPolling();
+                        stopQrCountdown();
+                        isSimulatingPayment = true;
+                        setQrAutoStatus('paid', 'Đã nhận thanh toán thật từ ngân hàng! Đang tự động hoàn tất đơn hàng...');
+                        setTimeout(() => {
+                            isSimulatingPayment = false;
+                            confirmBankTransferDone();
+                        }, 900);
+                    } else if (st === 'EXPIRED' || st === 'CANCELLED') {
+                        stopPayOsPolling();
+                        qrExpiresAt = Date.now() - 1000;
+                        renderQrCountdownState();
+                    }
+                } catch (err) {
+                    // Ignore transient polling errors
+                }
+            }, 3000);
+        }
+
+        async function initPayOsPaymentSession(forceNew = false) {
+            const amount = Math.max(0, Math.round(Number(currentGrandTotal) || 0));
+            if (amount < 2000) return;
+            const sessionSig = `${currentTransferRef}|${amount}`;
+            if (!forceNew && payOsModeActive && activePayOsOrderCode && activePayOsSignature === sessionSig && !isQrExpired) {
+                startPayOsPolling(activePayOsOrderCode);
+                return;
+            }
+
+            stopPayOsPolling();
+            payOsModeActive = false;
+            setQrAutoStatus('waiting', 'Đang kết nối cổng thanh toán payOS...');
+
+            const numericCode = Number(String(Date.now()).slice(-9));
+            const shortDesc = String(currentTransferRef || `DH${numericCode}`).slice(0, 9);
+
+            try {
+                const res = await fetch(`${PAYOS_API_BASE}/api/payos/create`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        amount,
+                        orderCode: numericCode,
+                        description: shortDesc,
+                        returnUrl: window.location.href,
+                        cancelUrl: window.location.href
+                    })
+                });
+                const json = await res.json();
+                if (res.ok && json && json.code === '00' && json.data) {
+                    const d = json.data;
+                    payOsModeActive = true;
+                    activePayOsOrderCode = d.orderCode;
+                    activePayOsSignature = sessionSig;
+
+                    const accNoEl = document.getElementById('qrModalAccountNo');
+                    const accNameEl = document.getElementById('qrModalAccountName');
+                    const modalAmt = document.getElementById('qrModalAmount');
+                    const modalContent = document.getElementById('qrModalContent');
+                    const hintContent = document.getElementById('bankTransferContent');
+                    const qrModalImg = document.getElementById('qrModalImg');
+
+                    if (accNoEl && d.accountNumber) accNoEl.textContent = d.accountNumber;
+                    if (accNameEl && d.accountName) accNameEl.textContent = d.accountName;
+                    if (modalAmt && d.amount) modalAmt.textContent = Number(d.amount).toLocaleString('vi-VN') + 'đ';
+                    if (modalContent && d.description) modalContent.textContent = d.description;
+                    if (hintContent && d.description) hintContent.textContent = d.description;
+                    if (qrModalImg) {
+                        const bin = d.bin || VIETQR_CONFIG.bankBin;
+                        const acc = d.accountNumber || VIETQR_CONFIG.accountNo;
+                        const accName = d.accountName || VIETQR_CONFIG.accountName;
+                        const params = new URLSearchParams({
+                            amount: String(d.amount || amount),
+                            addInfo: d.description || shortDesc,
+                            accountName: accName
+                        });
+                        qrModalImg.dataset.fallbackUsed = '0';
+                        qrModalImg.src = `https://img.vietqr.io/image/${bin}-${acc}-${VIETQR_CONFIG.template}.png?${params.toString()}`;
+                    }
+                    if (d.expiredAt) {
+                        qrExpiresAt = Number(d.expiredAt) * 1000;
+                    } else {
+                        qrExpiresAt = Date.now() + QR_EXPIRE_SECONDS * 1000;
+                    }
+                    startQrCountdown();
+                    setQrAutoStatus('waiting', 'Đang kết nối payOS (MB Bank)... Chuyển khoản xong hệ thống tự động xác nhận ngay.');
+                    startPayOsPolling(d.orderCode);
+                    return;
+                }
+                setQrAutoStatus('waiting', `payOS trả về: ${json?.desc || 'Không tạo được mã'} · Đang dùng VietQR dự phòng.`);
+            } catch (err) {
+                setQrAutoStatus('waiting', 'Đang chờ thanh toán (Chạy python3 payos_server.py để tự động nhận tiền thật).');
+            }
+        }
+
+        function regenerateBankQr() {
+            stopPayOsPolling();
+            activePayOsOrderCode = null;
+            activePayOsSignature = '';
+            payOsModeActive = false;
+            getUniqueTransferContent(true);
+            updateBankTransferNote();
+            startQrCountdown();
+            initPayOsPaymentSession(true);
+            showSiteToast('Đã tạo mã QR thanh toán mới (hiệu lực 15 phút).');
+        }
+
+        function buildVietQrUrl(amount, addInfo) {
+            const safeAmount = Math.max(0, Math.round(Number(amount) || 0));
+            const asciiInfo = normalizeSearchText(addInfo || 'ATM DONHANG').toUpperCase().replace(/[^A-Z0-9 ]/g, '').trim().slice(0, 40) || 'ATM DONHANG';
+            const params = new URLSearchParams({
+                amount: String(safeAmount),
+                addInfo: asciiInfo,
+                accountName: VIETQR_CONFIG.accountName
+            });
+            return `https://img.vietqr.io/image/${VIETQR_CONFIG.bankBin}-${VIETQR_CONFIG.accountNo}-${VIETQR_CONFIG.template}.png?${params.toString()}`;
+        }
+
+        function handleQrFallback(imgEl, fallbackTextId) {
+            if (!imgEl) return;
+            if (imgEl.dataset.fallbackUsed !== '1') {
+                imgEl.dataset.fallbackUsed = '1';
+                imgEl.src = VIETQR_CONFIG.fallbackImg;
+                return;
+            }
+            imgEl.style.display = 'none';
+            if (fallbackTextId) {
+                const t = document.getElementById(fallbackTextId);
+                if (t) t.style.display = 'block';
+            }
+        }
+
         function updateBankTransferNote() {
-            const phone = (document.getElementById('cusPhone')?.value || '').trim();
-            const name = (document.getElementById('cusName')?.value || '').trim();
             const el = document.getElementById('bankTransferContent');
-            const amtEl = document.getElementById('bankTransferAmount');
-            const qrImg = document.getElementById('vietQrImg');
-            let noteText = 'THANHTOAN DON HANG';
-            if (phone) {
-                noteText = `THANHTOAN ${phone}`;
-            } else if (name) {
-                noteText = `THANHTOAN ${name.toUpperCase()}`;
-            }
+            const modalAmt = document.getElementById('qrModalAmount');
+            const modalContent = document.getElementById('qrModalContent');
+            const qrModalImg = document.getElementById('qrModalImg');
+            const noteText = getUniqueTransferContent();
             if (el) el.textContent = noteText;
-            if (amtEl) amtEl.textContent = currentGrandTotal.toLocaleString('vi-VN') + 'đ';
-            if (qrImg && !qrImg.getAttribute('src')) {
-                qrImg.src = 'images/qr-thanhtoan.jpg';
+            if (modalAmt) modalAmt.textContent = currentGrandTotal.toLocaleString('vi-VN') + 'đ';
+            if (modalContent) modalContent.textContent = noteText;
+            if (!payOsModeActive) {
+                const qrUrl = buildVietQrUrl(currentGrandTotal, noteText);
+                if (qrModalImg) {
+                    qrModalImg.dataset.fallbackUsed = '0';
+                    qrModalImg.src = qrUrl;
+                }
             }
+        }
+
+        function openBankQrModal() {
+            updateBankTransferNote();
+            startQrCountdown();
+            const modalEl = document.getElementById('bankPaymentModal');
+            if (!bankPaymentModalInstance && modalEl) {
+                bankPaymentModalInstance = new bootstrap.Modal(modalEl);
+                modalEl.addEventListener('hidden.bs.modal', () => {
+                    stopQrCountdown();
+                    stopPayOsPolling();
+                    if (typeof unlockBodyScrollIfNoModal === 'function') unlockBodyScrollIfNoModal();
+                });
+            }
+            if (bankPaymentModalInstance) bankPaymentModalInstance.show();
+            initPayOsPaymentSession(false);
         }
 
         function copyBankAccount() {
+            const accNo = (document.getElementById('qrModalAccountNo')?.textContent || VIETQR_CONFIG.accountNo).trim();
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText('04005544744006').catch(() => {});
+                navigator.clipboard.writeText(accNo).catch(() => {});
             }
-            showSiteToast('Đã sao chép số tài khoản 04005544744006.');
+            showSiteToast(`Đã sao chép số tài khoản ${accNo}.`);
         }
 
-        function toggleBankInfo() {
+        function copyTransferContent() {
+            const txt = (document.getElementById('qrModalContent')?.textContent || document.getElementById('bankTransferContent')?.textContent || '').trim();
+            if (txt && navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(txt).catch(() => {});
+            }
+            showSiteToast(`Đã sao chép nội dung CK: ${txt}`);
+        }
+
+        function isShippingInfoComplete() {
+            const name = (document.getElementById('cusName')?.value || '').trim();
+            const phone = (document.getElementById('cusPhone')?.value || '').trim();
+            const email = (document.getElementById('cusEmail')?.value || '').trim();
+            const street = (document.getElementById('streetAddress')?.value || '').trim();
+            const provinceVal = provinceSelect ? provinceSelect.value : '';
+            const wardVal = wardSelect ? wardSelect.value : '';
+            return (
+                name.length >= 2 &&
+                isValidVietnamPhone10(phone) &&
+                isValidEmailStrict(email) &&
+                Boolean(provinceVal) &&
+                Boolean(wardVal) &&
+                street.length > 0
+            );
+        }
+
+        function updatePaymentMethodLockState() {
+            // Kept for form listeners; validation runs on selecting bank transfer or submitting
+        }
+
+        function toggleBankInfo(fromBankClick = false) {
+            const bankRadio = document.getElementById('bank');
+            const codRadio = document.getElementById('cod');
+            const isBank = bankRadio && bankRadio.checked;
+
+            if (isBank && fromBankClick && !isShippingInfoComplete()) {
+                if (codRadio) codRadio.checked = true;
+                showCheckoutError('Vui lòng điền đầy đủ thông tin giao hàng trước khi chọn chuyển khoản ngân hàng.');
+                const hint = document.getElementById('bankSelectedHint');
+                if (hint) hint.style.setProperty('display', 'none', 'important');
+                const btn = document.getElementById('btnSubmitOrder');
+                if (btn) btn.textContent = 'ĐẶT HÀNG NGAY';
+                return;
+            }
+
+            hideCheckoutError();
             updateBankTransferNote();
-            const isBank = document.getElementById('bank').checked;
-            document.getElementById('bankInfoBox').style.display = isBank ? 'block' : 'none';
+            const hint = document.getElementById('bankSelectedHint');
+            if (hint) {
+                hint.style.setProperty('display', isBank ? 'flex' : 'none', 'important');
+            }
             const btn = document.getElementById('btnSubmitOrder');
             if (btn) btn.textContent = isBank ? 'TIẾP TỤC QUÉT QR THANH TOÁN' : 'ĐẶT HÀNG NGAY';
+
+            if (isBank && fromBankClick) {
+                submitOrder();
+            }
         }
 
         function toggleAddressLabel() {
@@ -444,6 +823,7 @@
                 await loadWardsByProvince(addr.provinceCode, addr.wardCode);
             }
             renderSavedAddresses();
+            updatePaymentMethodLockState();
         }
 
         function deleteSavedAddress(idx, event) {
@@ -468,6 +848,7 @@
             document.getElementById('addressLabel').value = '';
             toggleAddressLabel();
             renderSavedAddresses();
+            updatePaymentMethodLockState();
         }
 
         let cartItems = [];
@@ -506,49 +887,63 @@
                 });
             }
 
+            const baseShippingFee = (subTotal > 0 && subTotal < 500000) ? 30000 : 0;
             const code = getAppliedVoucherCode();
-            const voucherInput = document.getElementById('checkoutVoucherInput');
-            const voucherMsg = document.getElementById('checkoutVoucherMsg');
             const discRow = document.getElementById('checkoutDiscountRow');
             let discount = 0;
+            let shippingDiscount = 0;
 
             if (code) {
-                if (!voucherInput.value) voucherInput.value = code;
-                const res = calculateVoucherDiscount(code, subTotal);
+                const res = evaluateVoucher(code, subTotal, baseShippingFee);
                 if (res.valid) {
                     discount = res.discount;
-                    voucherMsg.className = 'small mt-1 text-success fw-semibold';
-                    voucherMsg.textContent = res.message;
-                    discRow.style.display = 'flex';
-                    document.getElementById('checkoutDiscountText').textContent = `-${discount.toLocaleString('vi-VN')}đ`;
-                } else {
-                    voucherMsg.className = 'small mt-1 text-danger';
-                    voucherMsg.textContent = res.message;
-                    discRow.style.display = 'none';
+                    shippingDiscount = res.shippingDiscount;
                 }
+            }
+
+            const voucherBoxEl = document.getElementById('checkoutVoucherBox');
+            if (voucherBoxEl) {
+                voucherBoxEl.innerHTML = renderVoucherSelectorBarHtml(
+                    subTotal,
+                    baseShippingFee,
+                    `openCheckoutVoucherPicker(${subTotal}, ${baseShippingFee})`,
+                    `clearCheckoutVoucher()`
+                );
+            }
+
+            if (discount > 0) {
+                discRow.style.display = 'flex';
+                document.getElementById('checkoutDiscountText').textContent = `-${discount.toLocaleString('vi-VN')}đ`;
             } else {
                 discRow.style.display = 'none';
-                voucherMsg.textContent = '';
             }
 
             const afterDiscount = Math.max(0, subTotal - discount);
-            const shippingFee = (afterDiscount > 0 && afterDiscount < 500000) ? 30000 : 0;
+            const rawShipping = (afterDiscount > 0 && afterDiscount < 500000) ? 30000 : 0;
+            const shippingFee = Math.max(0, rawShipping - shippingDiscount);
             currentGrandTotal = afterDiscount + shippingFee;
 
             document.getElementById('summarySubTotal').textContent = subTotal.toLocaleString('vi-VN') + 'đ';
-            document.getElementById('shippingFeeText').textContent = shippingFee === 0 ? 'Miễn phí' : shippingFee.toLocaleString('vi-VN') + 'đ';
+            const shipTextEl = document.getElementById('shippingFeeText');
+            if (shippingFee === 0 && shippingDiscount > 0) {
+                shipTextEl.innerHTML = `<span class="text-decoration-line-through text-muted small me-1">30.000đ</span>Miễn phí`;
+                shipTextEl.className = 'fw-semibold text-success';
+            } else {
+                shipTextEl.textContent = shippingFee === 0 ? 'Miễn phí' : shippingFee.toLocaleString('vi-VN') + 'đ';
+                shipTextEl.className = shippingFee === 0 ? 'fw-semibold text-success' : 'fw-semibold text-dark';
+            }
             document.getElementById('summaryFinalTotal').innerHTML = `${currentGrandTotal.toLocaleString('vi-VN')}<u>đ</u>`;
             updateBankTransferNote();
         }
 
-        function applyCheckoutVoucher() {
-            const code = (document.getElementById('checkoutVoucherInput').value || '').trim().toUpperCase();
-            if (!code) {
-                clearAppliedVoucherCode();
-            } else {
-                setAppliedVoucherCode(code);
-            }
+        function openCheckoutVoucherPicker(subTotalVal, shipFeeVal) {
+            openVoucherPickerModal(subTotalVal, shipFeeVal, renderCheckoutSummary);
+        }
+
+        function clearCheckoutVoucher() {
+            clearAppliedVoucherCode();
             renderCheckoutSummary();
+            showSiteToast('Đã bỏ chọn mã giảm giá.');
         }
 
         document.addEventListener('DOMContentLoaded', async function () {
@@ -562,12 +957,19 @@
                 const loggedEmail = getCurrentUserEmail();
                 if (loggedEmail) document.getElementById('cusEmail').value = loggedEmail;
             }
-            document.getElementById('cusPhone')?.addEventListener('input', updateBankTransferNote);
-            document.getElementById('cusName')?.addEventListener('input', updateBankTransferNote);
+            ['cusName', 'cusPhone', 'cusEmail', 'streetAddress'].forEach(id => {
+                document.getElementById(id)?.addEventListener('input', () => {
+                    updateBankTransferNote();
+                    updatePaymentMethodLockState();
+                });
+            });
+            provinceSelect?.addEventListener('change', updatePaymentMethodLockState);
+            wardSelect?.addEventListener('change', updatePaymentMethodLockState);
             updateBankTransferNote();
+            updatePaymentMethodLockState();
         });
 
-        function submitOrder() {
+        function submitOrder(skipBankModal = false) {
             hideCheckoutError();
             if (cartItems.length === 0) {
                 showCheckoutError('Giỏ hàng đang trống, vui lòng chọn sản phẩm trước khi đặt hàng.');
@@ -645,25 +1047,46 @@
                 transferNote
             };
 
-            if (isCod) {
+            if (isCod || skipBankModal) {
                 finalizeOrderSubmission(payload);
             } else {
                 pendingBankOrderPayload = payload;
-                document.getElementById('qrModalAmount').textContent = currentGrandTotal.toLocaleString('vi-VN') + 'đ';
-                document.getElementById('qrModalContent').textContent = transferNote;
-                if (!bankPaymentModalInstance) {
-                    bankPaymentModalInstance = new bootstrap.Modal(document.getElementById('bankPaymentModal'));
-                }
-                bankPaymentModalInstance.show();
+                openBankQrModal();
             }
         }
 
         let pendingBankOrderPayload = null;
         let bankPaymentModalInstance = null;
 
+        let isSimulatingPayment = false;
+
+        function simulateBankTransferReceived() {
+            if (isQrExpired) {
+                showSiteToast('Mã QR đã hết hạn, vui lòng nhấn Tạo mã QR mới.');
+                return;
+            }
+            if (isSimulatingPayment) return;
+            isSimulatingPayment = true;
+            stopQrCountdown();
+            setQrAutoStatus('paid', 'Đã nhận được thanh toán thành công! Đang tự động hoàn tất đơn hàng...');
+            setTimeout(() => {
+                isSimulatingPayment = false;
+                confirmBankTransferDone();
+            }, 950);
+        }
+
         function confirmBankTransferDone() {
-            if (!pendingBankOrderPayload) return;
+            if (isQrExpired) {
+                showSiteToast('Mã QR đã hết hạn, vui lòng nhấn Tạo mã QR mới.');
+                return;
+            }
+            stopQrCountdown();
             if (bankPaymentModalInstance) bankPaymentModalInstance.hide();
+            if (typeof unlockBodyScrollIfNoModal === 'function') setTimeout(unlockBodyScrollIfNoModal, 350);
+            if (!pendingBankOrderPayload) {
+                submitOrder(true);
+                return;
+            }
             const payload = pendingBankOrderPayload;
             pendingBankOrderPayload = null;
             finalizeOrderSubmission(payload);
@@ -699,7 +1122,9 @@
 
             const paymentMethod = isCod ? 'Thanh toán khi nhận hàng (COD)' : 'Chuyển khoản ngân hàng';
             const nowStr = new Date().toLocaleString('vi-VN');
+            const rawOrderCode = getUniqueTransferContent();
             let orderData = {
+                orderCode: rawOrderCode,
                 userEmail: getCurrentUserEmail() || email.toLowerCase(),
                 customerName: customerName,
                 phone: phone,
@@ -707,12 +1132,13 @@
                 address: fullAddress,
                 note: orderNote,
                 voucherCode: getAppliedVoucherCode(),
+                transferNote: isCod ? '' : rawOrderCode,
                 items: cartItems,
                 productName: productNames.join(', '),
                 qty: totalQty,
                 total: currentGrandTotal,
                 paymentMethod: paymentMethod,
-                paymentStatus: isCod ? 'Chưa thanh toán' : 'Đã chuyển khoản (Chờ đối soát)',
+                paymentStatus: isCod ? 'Chưa thanh toán' : 'Đã thanh toán (VietQR)',
                 orderStatus: 'Chờ xác nhận',
                 status: 'Chờ xác nhận',
                 createdAt: nowStr,
@@ -721,10 +1147,10 @@
                 timeline: [
                     {
                         time: nowStr,
-                        title: isCod ? 'Đặt hàng thành công' : 'Đã chuyển khoản & đặt hàng thành công',
+                        title: isCod ? 'Đặt hàng thành công' : 'Đã nhận thanh toán VietQR tự động',
                         note: isCod
                             ? 'Đơn hàng mới tạo, đang chờ cửa hàng xác nhận.'
-                            : `Khách xác nhận đã chuyển khoản (${transferNote}), đang chờ cửa hàng đối soát.`
+                            : `Hệ thống đã tự động ghi nhận chuyển khoản khớp mã ${rawOrderCode}.`
                     }
                 ]
             };
@@ -734,8 +1160,15 @@
             localStorage.setItem('ordersList', JSON.stringify(orders));
 
             clearCartItems();
+            currentTransferRef = '';
+            qrExpiresAt = 0;
+            stopQrCountdown();
+            stopPayOsPolling();
+            payOsModeActive = false;
+            activePayOsOrderCode = null;
+            activePayOsSignature = '';
 
-            const orderCode = '#DH0' + orders.length;
+            const orderCode = '#' + rawOrderCode;
             document.getElementById('modalOrderCode').textContent = orderCode;
             document.getElementById('modalTrackOrderBtn').href = 'donhang.html?code=' + encodeURIComponent(orderCode);
             document.getElementById('modalCustomerName').textContent = customerName;

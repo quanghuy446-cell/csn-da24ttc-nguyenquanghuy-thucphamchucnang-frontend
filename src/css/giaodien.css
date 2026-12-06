@@ -159,7 +159,10 @@ h1, h2, h3, h4, h5, h6, .logo-text {
     object-fit: contain;
     border-radius: 8px;
     border: 1px solid #e7e5e4;
-    background: #ffffff;
+    background: #f4f7f6;
+    padding: 2px;
+    mix-blend-mode: multiply;
+    filter: brightness(1.05) contrast(1.1);
 }
 
 /* Clean Pharmacy-Style Product Cards */
@@ -186,23 +189,27 @@ h1, h2, h3, h4, h5, h6, .logo-text {
 .product-img-wrap {
     position: relative;
     width: 100%;
-    height: 200px;
-    background: #ffffff;
-    border-radius: 12px;
+    height: 204px;
+    padding: 10px;
+    background: #f4f7f6;
+    border-radius: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
     margin-bottom: 12px;
     overflow: visible;
+    isolation: isolate;
 }
 
 .product-card img {
     max-width: 100%;
-    max-height: 192px;
+    max-height: 184px;
     width: auto;
     height: auto;
     object-fit: contain;
-    background-color: #ffffff;
+    background-color: transparent;
+    mix-blend-mode: multiply;
+    filter: brightness(1.05) contrast(1.1);
     transition: transform 0.3s ease;
 }
 
@@ -326,8 +333,8 @@ h1, h2, h3, h4, h5, h6, .logo-text {
 /* Wishlist Heart Button on Product Image Top-Right */
 .btn-wishlist {
     position: absolute;
-    top: 4px;
-    right: 4px;
+    top: 8px;
+    right: 8px;
     width: 36px;
     height: 36px;
     border-radius: 50%;
@@ -962,8 +969,8 @@ footer.site-footer-modern .footer-bottom {
 /* Bottom-Right Quick Add-to-Cart Rounded-Square Button on Product Image */
 .btn-card-cart {
     position: absolute;
-    right: 4px;
-    bottom: 4px;
+    right: 8px;
+    bottom: 8px;
     width: 42px;
     height: 42px;
     border-radius: 12px;
@@ -1126,10 +1133,12 @@ footer.site-footer-modern .footer-bottom {
     width: 62px;
     height: 62px;
     object-fit: contain;
-    background: #ffffff;
+    background: #f4f7f6;
     border-radius: 10px;
     border: 1px solid #e7e5e4;
     padding: 4px;
+    mix-blend-mode: multiply;
+    filter: brightness(1.05) contrast(1.1);
     flex-shrink: 0;
 }
 
@@ -1398,6 +1407,9 @@ footer.site-footer-modern .footer-bottom {
     height: 68px;
     object-fit: contain;
     margin-bottom: 6px;
+    background: transparent;
+    mix-blend-mode: multiply;
+    filter: brightness(1.05) contrast(1.1);
 }
 
 .mega-prod-mini-name {
@@ -1602,7 +1614,9 @@ footer.site-footer-modern .footer-bottom {
     width: 100%;
     height: 112px;
     object-fit: contain;
-    background: #ffffff;
+    background: transparent;
+    mix-blend-mode: multiply;
+    filter: brightness(1.05) contrast(1.1);
     margin-bottom: 6px;
 }
 
@@ -1756,8 +1770,25 @@ footer.site-footer-modern .footer-bottom {
     object-fit: contain;
     border-radius: 6px;
     border: 1px solid #e2e8f0;
-    background: #ffffff;
+    background: #f4f7f6;
+    mix-blend-mode: multiply;
+    filter: brightness(1.05) contrast(1.1);
     flex-shrink: 0;
+}
+
+/* Product Detail Main Image Studio Frame */
+.detail-main-img-box {
+    background: #f4f7f6;
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 20px;
+    isolation: isolate;
+}
+
+.detail-main-img-box img {
+    background: transparent !important;
+    mix-blend-mode: multiply;
+    filter: brightness(1.05) contrast(1.1);
 }
 
 .planner-picker-dropdown {
@@ -1810,5 +1841,393 @@ footer.site-footer-modern .footer-bottom {
 .planner-picker-item:hover,
 .planner-picker-item.active {
     background: #eef6f2;
+}
+
+
+/* Modern E-Commerce Voucher Ticket & Selector Bar (Shopee / Long Chau Style) */
+.voucher-ticket {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    background: #ffffff;
+    border: 1px solid #d5e4dd;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 10px rgba(15, 76, 58, 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    min-height: 92px;
+}
+
+.voucher-ticket:hover:not(.is-disabled) {
+    transform: translateY(-2px);
+    border-color: var(--primary-color);
+    box-shadow: 0 8px 20px rgba(15, 76, 58, 0.12);
+}
+
+.voucher-ticket.is-selected {
+    border-color: var(--primary-color);
+    background: #f5fbf8;
+    box-shadow: 0 0 0 2px rgba(15, 76, 58, 0.14);
+}
+
+.voucher-ticket.is-disabled {
+    opacity: 0.68;
+    background: #f8fafc;
+    border-color: #e2e8f0;
+}
+
+.voucher-ticket-stub {
+    width: 92px;
+    flex-shrink: 0;
+    background: linear-gradient(155deg, #0f4c3a 0%, #196b52 100%);
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8px 6px;
+    position: relative;
+    border-right: 1.5px dashed rgba(255, 255, 255, 0.45);
+}
+
+.voucher-ticket-stub.theme-shipping {
+    background: linear-gradient(155deg, #0284c7 0%, #0369a1 100%);
+}
+
+.voucher-ticket-stub.theme-gold {
+    background: linear-gradient(155deg, #b45309 0%, #d97706 100%);
+}
+
+.voucher-ticket-stub::before,
+.voucher-ticket-stub::after {
+    content: "";
+    position: absolute;
+    right: -7px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 1px solid #d5e4dd;
+}
+
+.voucher-ticket-stub::before { top: -7px; }
+.voucher-ticket-stub::after { bottom: -7px; }
+
+.voucher-ticket-val {
+    font-size: 0.9rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+}
+
+.voucher-ticket-tag {
+    font-size: 0.58rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 2px 6px;
+    border-radius: 999px;
+    margin-top: 4px;
+    white-space: nowrap;
+}
+
+/* Compact 1-Row Voucher Pills for Product Detail Page (Shopee / Long Chau Style) */
+.detail-voucher-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.detail-voucher-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 8px;
+    border: 1px dashed #2e7d62;
+    background: #eef8f3;
+    color: var(--primary-color);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+}
+
+.detail-voucher-pill:hover {
+    background: var(--primary-color);
+    border-style: solid;
+    color: #ffffff;
+}
+
+.detail-voucher-pill.theme-shipping {
+    border-color: #0284c7;
+    background: #f0f9ff;
+    color: #0369a1;
+}
+
+.detail-voucher-pill.theme-shipping:hover {
+    background: #0284c7;
+    color: #ffffff;
+}
+
+.detail-voucher-pill.theme-gold {
+    border-color: #d97706;
+    background: #fffbeb;
+    color: #b45309;
+}
+
+.detail-voucher-pill.theme-gold:hover {
+    background: #d97706;
+    color: #ffffff;
+}
+
+.detail-voucher-pill.is-saved {
+    border-style: solid;
+}
+
+.voucher-ticket-body {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4px;
+}
+
+.voucher-best-badge {
+    display: inline-block;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+    font-size: 0.64rem;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.voucher-code-pill {
+    display: inline-block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    background: #eaf5f0;
+    border: 1px solid #c3dfd3;
+    padding: 1px 7px;
+    border-radius: 6px;
+}
+
+.voucher-selector-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1.5px dashed #8dbca8;
+    background: #f4faf7;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s ease;
+}
+
+.voucher-selector-bar:hover {
+    border-color: var(--primary-color);
+    background: #eaf6f0;
+}
+
+.voucher-selector-bar.has-voucher {
+    border-style: solid;
+    border-color: var(--primary-color);
+    background: #eef8f3;
+}
+
+/* Modern 2-Column VietQR Payment Modal (PayOS / SePay Style) */
+.qr-pay-dialog {
+    max-width: 730px;
+}
+
+.qr-pay-header {
+    background: linear-gradient(135deg, #0b3b2d 0%, #0f4c3a 100%);
+    color: #ffffff;
+    border: none;
+    padding: 16px 24px;
+    border-top-left-radius: 1rem;
+    border-top-right-radius: 1rem;
+}
+
+.qr-pay-timer {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    white-space: nowrap;
+}
+
+.qr-pay-timer.is-warning {
+    background: #fef3c7;
+    color: #92400e;
+    border-color: #fcd34d;
+}
+
+.qr-pay-timer.is-expired {
+    background: #fee2e2;
+    color: #b91c1c;
+    border-color: #fca5a5;
+}
+
+.qr-pay-stage {
+    background: #f4f7f6;
+    border: 1px solid #e2e8e5;
+    border-radius: 16px;
+    padding: 18px 16px 14px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.qr-pay-frame {
+    position: relative;
+    background: #ffffff;
+    border: 1px solid #e2e8e5;
+    border-radius: 14px;
+    padding: 10px;
+    box-shadow: 0 6px 18px rgba(15, 76, 58, 0.08);
+    display: inline-block;
+}
+
+.qr-pay-info-card {
+    background: #ffffff;
+    border: 1px solid #e2e8e5;
+    border-radius: 14px;
+    padding: 6px 16px;
+}
+
+.qr-pay-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f1f5f3;
+    font-size: 0.87rem;
+}
+
+.qr-pay-row:last-child {
+    border-bottom: none;
+}
+
+.qr-pay-label {
+    color: #64748b;
+    white-space: nowrap;
+}
+
+.qr-pay-code-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    background: #eaf5f0;
+    border: 1px solid #c3dfd3;
+    padding: 2px 9px;
+    border-radius: 6px;
+    letter-spacing: 0.02em;
+}
+
+.qr-pay-copy-btn {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+}
+
+.qr-pay-copy-btn:hover {
+    border-color: var(--primary-color);
+    background: #eef8f3;
+    color: var(--primary-color);
+}
+
+.qr-pay-tip {
+    background: #f8faf9;
+    border: 1px solid #e2e8e5;
+    border-left: 3px solid var(--primary-color);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 0.78rem;
+    color: #475569;
+    line-height: 1.45;
+}
+
+.qr-pay-status-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    background: #eef8f3;
+    border: 1px solid #c3dfd3;
+    color: var(--primary-color);
+    font-size: 0.84rem;
+    font-weight: 600;
+    transition: all 0.25s ease;
+}
+
+.qr-pay-status-bar.is-paid {
+    background: #dcfce7;
+    border-color: #86efac;
+    color: #166534;
+}
+
+.qr-pay-status-bar.is-expired {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #b91c1c;
+}
+
+.qr-pay-demo-btn {
+    border: 1px dashed #94a3b8;
+    background: #ffffff;
+    color: #475569;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.qr-pay-demo-btn:hover:not(:disabled) {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    background: #f4faf7;
+}
+
+.qr-pay-demo-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 

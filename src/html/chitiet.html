@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chi Tiết Sản Phẩm - An Tâm Mart</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="src/giaodien.css">
+    <link rel="stylesheet" href="../css/giaodien.css">
     <style>
         .star-picker button {
             background: none;
@@ -26,7 +26,7 @@
             <div class="container">
                 <div class="row align-items-center">
                     <div class="col-lg-3 col-md-3">
-                        <a href="index.html" class="logo-text">An Tâm Mart</a>
+                        <a href="../../index.html" class="logo-text">An Tâm Mart</a>
                     </div>
                     <div class="col-lg-4 col-md-4 search-wrapper">
                         <form class="d-flex" id="headerSearchForm">
@@ -43,7 +43,7 @@
         <nav class="nav-menu">
             <div class="container">
                 <ul class="nav d-flex justify-content-between">
-                    <li class="nav-item"><a class="nav-link" href="index.html">Trang Chủ</a></li>
+                    <li class="nav-item"><a class="nav-link" href="../../index.html">Trang Chủ</a></li>
                     <li class="nav-item"><a class="nav-link" href="gioithieu.html">Giới Thiệu</a></li>
                     <li class="nav-item"><a class="nav-link active" href="sanpham.html">Sản Phẩm</a></li>
                     <li class="nav-item"><a class="nav-link" href="sanpham.html?cat=T%C4%83ng%20%C4%91%E1%BB%81%20kh%C3%A1ng%20v%C3%A0%20Mi%E1%BB%85n%20d%E1%BB%8Bch">Tăng đề kháng</a></li>
@@ -59,7 +59,7 @@
     <main class="container my-4">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="index.html">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a href="../../index.html">Trang chủ</a></li>
                 <li class="breadcrumb-item"><a href="sanpham.html" id="breadcrumbCat">Sản phẩm</a></li>
                 <li class="breadcrumb-item active" aria-current="page" id="breadcrumbName">Sản phẩm</li>
             </ol>
@@ -68,9 +68,9 @@
         <div class="bg-white p-4 rounded border mb-4">
             <div class="row g-4">
                 <div class="col-lg-5 text-center">
-                    <div class="border rounded-4 p-3 mb-3 bg-white position-relative">
+                    <div class="detail-main-img-box mb-3 position-relative">
                         <span id="detailDiscountBadge" class="discount-badge" style="display: none;"></span>
-                        <img src="" class="img-fluid rounded" alt="Sản phẩm" id="mainImg" style="max-height: 360px; object-fit: contain; background: #ffffff;">
+                        <img src="" class="img-fluid rounded" alt="Sản phẩm" id="mainImg" style="max-height: 360px; object-fit: contain;">
                     </div>
                 </div>
 
@@ -97,10 +97,10 @@
 
                     <p class="text-secondary small mb-3" id="prodDesc"></p>
 
-                    <!-- MÃ GIẢM GIÁ ÁP DỤNG CHO SẢN PHẨM -->
-                    <div class="mb-3">
-                        <div class="small fw-bold text-success mb-2">Mã giảm giá khả dụng (nhấn để sao chép và dùng ở giỏ hàng):</div>
-                        <div class="row g-2" id="detailVouchersList"></div>
+                    <!-- MÃ GIẢM GIÁ ÁP DỤNG CHO SẢN PHẨM (1 HÀNG GỌN KIỂU SHOPEE / LONG CHÂU) -->
+                    <div class="mb-3 d-flex flex-wrap align-items-center gap-2">
+                        <span class="small fw-bold text-dark text-nowrap">Mã giảm giá:</span>
+                        <div class="detail-voucher-strip flex-grow-1" id="detailVouchersList"></div>
                     </div>
 
                     <div class="mb-3">
@@ -215,8 +215,8 @@
     <footer></footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="src/dulieu-sanpham.js"></script>
-    <script src="src/dungchung.js"></script>
+    <script src="../js/dulieu-sanpham.js"></script>
+    <script src="../js/dungchung.js"></script>
     <script>
         const urlParams = new URLSearchParams(window.location.search);
         const paramId = urlParams.get('id');
@@ -258,25 +258,39 @@
             saveBadge.style.display = 'inline-block';
         }
 
-        const voucherBox = document.getElementById('detailVouchersList');
-        voucherBox.innerHTML = VOUCHERS_LIST.slice(0, 2).map(v => `
-            <div class="col-md-6">
-                <div class="voucher-chip">
-                    <div>
-                        <div class="fw-bold text-success small">${v.code}</div>
-                        <div class="text-muted" style="font-size: 11px;">${v.desc}</div>
-                    </div>
-                    <button type="button" class="btn btn-outline-success btn-sm text-nowrap" onclick="copyVoucherCode('${v.code}')">Sao chép</button>
-                </div>
-            </div>
-        `).join('');
+        function renderDetailVouchers() {
+            const voucherBox = document.getElementById('detailVouchersList');
+            if (!voucherBox) return;
+            const pillsHtml = VOUCHERS_LIST.slice(0, 4).map(v => {
+                const isSaved = isVoucherSaved(v.code);
+                const themeCls = v.theme === 'shipping' ? 'theme-shipping' : (v.theme === 'gold' ? 'theme-gold' : '');
+                const label = v.type === 'shipping' ? 'Freeship' : `Giảm ${v.shortVal.replace('-', '')}`;
+                return `
+                    <button type="button" class="detail-voucher-pill ${themeCls} ${isSaved ? 'is-saved' : ''}" onclick="copyVoucherCode('${v.code}')" title="${v.desc}">
+                        <span>${label}</span>
+                        ${isSaved ? '<span>&#10003;</span>' : ''}
+                    </button>
+                `;
+            }).join('');
+            voucherBox.innerHTML = `${pillsHtml}<button type="button" class="btn btn-link btn-sm p-0 text-success text-decoration-none fw-semibold ms-1" style="font-size: 12px;" onclick="openDetailVoucherModal()">Xem tất cả &rsaquo;</button>`;
+        }
+        renderDetailVouchers();
+
+        function openDetailVoucherModal() {
+            const qty = parseInt(document.getElementById('inputQty')?.value, 10) || 1;
+            const estTotal = prodPrice * qty;
+            const estShip = (estTotal > 0 && estTotal < 500000) ? 30000 : 0;
+            openVoucherPickerModal(estTotal, estShip, renderDetailVouchers);
+        }
 
         function copyVoucherCode(code) {
+            saveVoucherToWallet(code);
             setAppliedVoucherCode(code);
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(code).catch(() => {});
             }
-            showSiteToast(`Đã sao chép và lưu sẵn mã giảm giá ${code} cho giỏ hàng.`);
+            renderDetailVouchers();
+            showSiteToast(`Đã lưu mã ${code} vào Ví Voucher.`);
         }
 
         const scheduleBox = document.getElementById('dosageScheduleBox');

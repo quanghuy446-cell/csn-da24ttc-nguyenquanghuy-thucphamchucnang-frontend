@@ -6,7 +6,7 @@
     <title>Hệ Thống Quản Trị - An Tâm Mart</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="src/giaodien.css">
+    <link rel="stylesheet" href="../css/giaodien.css">
     <style>
         :root {
             --sidebar-width: 260px;
@@ -196,7 +196,7 @@
             <i class="bi bi-person-circle fs-5 text-success"></i> Xin chào, <span class="text-dark fw-bold">Quản Trị Viên</span>
         </div>
         <div class="d-flex gap-2">
-            <a href="index.html" class="btn btn-outline-secondary btn-sm fw-semibold">
+            <a href="../../index.html" class="btn btn-outline-secondary btn-sm fw-semibold">
                 <i class="bi bi-globe"></i> Xem Cửa Hàng
             </a>
             <button onclick="handleLogout()" class="btn btn-outline-danger btn-sm fw-semibold">
@@ -842,8 +842,8 @@ Khách hàng được kiểm tra ngoại quan hộp và tem chống giả trư�
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <script src="src/dulieu-sanpham.js"></script>
-    <script src="src/dungchung.js"></script>
+    <script src="../js/dulieu-sanpham.js"></script>
+    <script src="../js/dungchung.js"></script>
     <script>
         if (localStorage.getItem('userRole') !== 'admin') {
             window.location.href = 'dangnhap.html?mode=admin';
@@ -1325,7 +1325,7 @@ Khách hàng được kiểm tra ngoại quan hộp và tem chống giả trư�
             let revenue = 0, pending = 0, packing = 0, shipping = 0, done = 0, closed = 0;
             const searchKw = normalizeSearchText(document.getElementById('adminOrderSearch')?.value || '');
 
-            const decoratedOrders = orders.map((ord, i) => ({ ...ord, origIdx: i, code: '#DH0' + (i + 1) }));
+            const decoratedOrders = orders.map((ord, i) => ({ ...ord, origIdx: i, code: ord.orderCode ? '#' + ord.orderCode : '#DH0' + (i + 1) }));
 
             decoratedOrders.forEach(ord => {
                 const isCod = (ord.paymentMethod || '').includes('COD');
@@ -1640,7 +1640,9 @@ Khách hàng được kiểm tra ngoại quan hộp và tem chống giả trư�
 
         function openShipOrderModal(index) {
             shipTargetOrderIdx = index;
-            document.getElementById('shipOrderCodeLabel').textContent = '#DH0' + (index + 1);
+            const orders = JSON.parse(localStorage.getItem('ordersList')) || [];
+            const ord = orders[index];
+            document.getElementById('shipOrderCodeLabel').textContent = (ord && ord.orderCode) ? '#' + ord.orderCode : '#DH0' + (index + 1);
             autoGenerateTrackingCode();
             if (!shipModalInstance) {
                 shipModalInstance = new bootstrap.Modal(document.getElementById('shipOrderModal'));
@@ -1667,7 +1669,8 @@ Khách hàng được kiểm tra ngoại quan hộp và tem chống giả trư�
             localStorage.setItem('ordersList', JSON.stringify(orders));
             if (shipModalInstance) shipModalInstance.hide();
             if (orderDetailModalInstance) orderDetailModalInstance.hide();
-            showToast(`Đã bàn giao đơn #DH0${shipTargetOrderIdx + 1} cho ${carrier}.`);
+            const shippedCode = ord.orderCode ? '#' + ord.orderCode : `#DH0${shipTargetOrderIdx + 1}`;
+            showToast(`Đã bàn giao đơn ${shippedCode} cho ${carrier}.`);
             renderAdminData();
         }
 
@@ -1676,7 +1679,7 @@ Khách hàng được kiểm tra ngoại quan hộp và tem chống giả trư�
             const ord = orders[index];
             if (!ord) return;
 
-            const code = '#DH0' + (index + 1);
+            const code = ord.orderCode ? '#' + ord.orderCode : '#DH0' + (index + 1);
             const isCod = (ord.paymentMethod || '').includes('COD');
             const ordStatus = ord.orderStatus || (ord.status === 'Đã thanh toán' ? 'Hoàn tất' : 'Chờ xác nhận');
             const payStatus = ord.paymentStatus || (ord.status === 'Đã thanh toán' ? 'Đã thanh toán' : (isCod ? 'Chưa thanh toán' : 'Chờ xác nhận CK'));

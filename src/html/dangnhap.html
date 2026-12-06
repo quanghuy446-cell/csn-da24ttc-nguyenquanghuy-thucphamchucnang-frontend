@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Đăng Nhập Tài Khoản - An Tâm Mart</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="src/giaodien.css">
+    <link rel="stylesheet" href="../css/giaodien.css">
     <style>
         .auth-wrapper {
             min-height: 100vh;
@@ -194,7 +194,7 @@
     <div class="auth-wrapper">
         <div class="auth-box">
             <div class="text-center mb-3">
-                <a href="index.html" class="logo-text d-inline-flex justify-content-center">An Tâm Mart</a>
+                <a href="../../index.html" class="logo-text d-inline-flex justify-content-center">An Tâm Mart</a>
             </div>
 
             <div class="auth-role-tabs" id="authRoleTabs">
@@ -395,7 +395,7 @@
             </div>
 
             <div class="text-center mt-4 border-top pt-3">
-                <a href="index.html" class="text-decoration-none text-secondary small">&larr; Quay lại trang chủ cửa hàng</a>
+                <a href="../../index.html" class="text-decoration-none text-secondary small">&larr; Quay lại trang chủ cửa hàng</a>
             </div>
         </div>
     </div>
@@ -403,9 +403,9 @@
     <!-- THƯ VIỆN BOOTSTRAP VÀ EMAILJS GỬI OTP THẬT -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-    <script src="src/cauhinh-email.js"></script>
-    <script src="src/dulieu-sanpham.js"></script>
-    <script src="src/dungchung.js"></script>
+    <script src="../js/cauhinh-email.js"></script>
+    <script src="../js/dulieu-sanpham.js"></script>
+    <script src="../js/dungchung.js"></script>
     <script>
         const EYE_OPEN_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
         const EYE_CLOSED_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
@@ -850,7 +850,7 @@
                 localStorage.setItem('userRole', 'customer');
                 localStorage.setItem('username', validUser.username);
                 localStorage.setItem('userEmail', validUser.email.toLowerCase());
-                window.location.href = 'index.html';
+                window.location.href = '../../index.html';
             } else {
                 showError('Email hoặc mật khẩu không chính xác.');
                 document.getElementById('loginCaptcha').value = '';

@@ -1694,6 +1694,253 @@ const CATALOG_PRODUCTS_50 = [
   }
 ];
 
+// ===========================================================================
+// ĐỊNH MỨC LIỀU DÙNG CHUẨN THEO NHÀ SẢN XUẤT CHO 82 SẢN PHẨM (SP01 – SP82)
+// Dùng cho công cụ Dự Toán Liệu Trình & Nhắc Ngày Hết Hộp (hỗ trợ viên, gói,
+// ống, chai, ml, giọt, muỗng, hộp dạng vỉ, hạn dùng sau mở nắp và liệu trình tối đa).
+// ===========================================================================
+const PRODUCT_DOSAGE_PROFILES = {
+  SP01: { totalUnits: 31, unit: "viên", boxLabel: "hộp", defaultDose: 1, doseOptions: [{ value: 1, label: "1 viên / ngày (Liều chuẩn NSX)" }] },
+  SP02: { totalUnits: 60, unit: "viên", boxLabel: "gói", defaultDose: 2, doseOptions: [{ value: 2, label: "2 viên / ngày (Người lớn — chuẩn NSX)" }] },
+  SP03: { totalUnits: 30, unit: "viên", boxLabel: "gói", defaultDose: 1, doseOptions: [{ value: 1, label: "1 viên / ngày (Người lớn — chuẩn NSX)" }] },
+  SP04: { totalUnits: 100, unit: "ml", boxLabel: "chai", defaultDose: 8, doseOptions: [
+    { value: 4, label: "4 ml / ngày (Trẻ 0–6 tháng: 1ml × 4 lần)" },
+    { value: 8, label: "8 ml / ngày (Trẻ 7 tháng–12 tuổi: 2ml × 4 lần)" }
+  ] },
+  SP05: { totalUnits: 60, unit: "viên", boxLabel: "hộp", defaultDose: 2, doseOptions: [{ value: 2, label: "2 viên / ngày (Trẻ từ 2 tuổi — chuẩn NSX)" }] },
+  SP06: { totalUnits: 40, unit: "viên", boxLabel: "hộp", defaultDose: 3, doseOptions: [{ value: 3, label: "3 viên / ngày (1 viên × 3 lần — chuẩn NSX)" }] },
+  SP07: { totalUnits: 60, unit: "viên", boxLabel: "hộp", defaultDose: 1, doseOptions: [{ value: 1, label: "1 viên / ngày (Người > 12 tuổi — chuẩn NSX)" }] },
+  SP08: { totalUnits: 60, unit: "viên", boxLabel: "hộp", defaultDose: 2, doseOptions: [{ value: 2, label: "2 viên / ngày (1 viên × 2 lần — chuẩn NSX)" }] },
+  SP09: { totalUnits: 60, unit: "viên", boxLabel: "hộp", defaultDose: 1, doseOptions: [
+    { value: 1, label: "1 viên / ngày (Liều duy trì)" },
+    { value: 2, label: "2 viên / ngày (1 viên × 2 lần)" }
+  ] },
+  SP10: { totalUnits: 60, unit: "viên", boxLabel: "hộp", defaultDose: 2, doseOptions: [
+    { value: 1, label: "1 viên / ngày (Trẻ > 12 tuổi / Người lớn cơ bản)" },
+    { value: 2, label: "2 viên / ngày (Người lớn: 1 viên × 2 lần)" }
+  ] },
+  SP11: { totalUnits: 60, unit: "viên", boxLabel: "hộp", defaultDose: 1, doseOptions: [{ value: 1, label: "1 viên / ngày (Trước khi ngủ — chuẩn NSX)" }] },
+  SP12: { totalUnits: 60, unit: "viên", boxLabel: "hộp", defaultDose: 2, doseOptions: [{ value: 2, label: "2 viên / ngày (Liều chuẩn NSX)" }] },
+  SP13: { totalUnits: 20, unit: "viên", boxLabel: "hộp", defaultDose: 2, doseOptions: [
+    { value: 1, label: "1 viên / ngày (Trẻ 10–18 tuổi)" },
+    { value: 2, label: "2 viên / ngày (Người lớn)" }
+  ] },
+  SP14: { totalUnits: 40, unit: "viên", boxLabel: "hộp", defaultDose: 2, doseOptions: [
+    { value: 1, label: "1 viên / ngày (Liều nhẹ trước ngủ)" },
+    { value: 2, label: "2 viên / ngày (Liều tiêu chuẩn)" }
+  ] },
+  SP15: { totalUnits: 125, unit: "giọt", boxLabel: "lọ", specDetail: "Lọ 5ml (~125 giọt, 25 liều chuẩn 5 giọt)", defaultDose: 5, doseOptions: [
+    { value: 5, label: "5 giọt / ngày (Liều duy trì chuẩn)" },
+    { value: 10, label: "10 giọt / ngày (Rối loạn tiêu hóa nặng)" }
+  ] },
+  SP16: { totalUnits: 20, unit: "gói", boxLabel: "hộp", defaultDose: 1, doseOptions: [{ value: 1, label: "1 gói / ngày (Duy trì — chuẩn NSX)" }] },
+  SP17: { totalUnits: 60, unit: "gói", boxLabel: "hộp", defaultDose: 2, doseOptions: [
+    { value: 0.5, label: "0,5 gói / ngày (Trẻ 1–3 tuổi)" },
+    { value: 1, label: "1 gói / ngày (Trẻ 3–8 tuổi)" },
+    { value: 2, label: "2 gói / ngày (Trẻ > 8 tuổi & Người lớn)" }
+  ] },
+  SP18: { totalUnits: 120, unit: "viên", boxLabel: "hộp", defaultDose: 4, doseOptions: [{ value: 4, label: "4 viên / ngày (Người lớn — chuẩn NSX)" }] },
+  SP19: { totalUnits: 50, unit: "viên", boxLabel: "hộp", defaultDose: 1, doseOptions: [{ value: 1, label: "1 viên / ngày (Nam giới ≥ 18 tuổi)" }] },
+  SP20: { totalUnits: 30, unit: "viên", boxLabel: "hộp", defaultDose: 1, doseOptions: [{ value: 1, label: "1 viên / ngày (Buổi sáng — chuẩn NSX)" }] },
+  SP21: { totalUnits: 13, unit: "viên sủi", boxLabel: "tuýp", defaultDose: 1, doseOptions: [{ value: 1, label: "1 viên sủi / ngày (Pha 200ml nước)" }] },
+  SP22: { totalUnits: 30, unit: "viên", boxLabel: "hộp", defaultDose: 1, doseOptions: [{ value: 1, label: "1 viên / ngày (Sau ăn sáng/trưa)" }] },
+  SP23: { totalUnits: 30, unit: "viên", boxLabel: "hộp", defaultDose: 1, doseOptions: [{ value: 1, label: "1 viên / ngày (Người lớn — chuẩn NSX)" }] },
+  SP24: { totalUnits: 30, unit: "viên", boxLabel: "hộp", defaultDose: 1, doseOptions: [{ value: 1, label: "1 viên / ngày (Cùng bữa ăn)" }] },
+  SP25: { totalUnits: 30, unit: "viên", boxLabel: "hộp", defaultDose: 1, doseOptions: [{ value: 1, label: "1 viên / ngày (Sau ăn — chuẩn NSX)" }] },
+  SP26: { totalUnits: 60, unit: "viên", boxLabel: "lọ", defaultDose: 1, doseOptions: [{ value: 1, label: "1 viên / ngày (Cùng bữa ăn)" }] },
+  SP27: { totalUnits: 190, unit: "viên", boxLabel: "lọ", defaultDose: 2, doseOptions: [
+    { value: 2, label: "2 viên / ngày (Hỗ trợ sức khỏe)" },
+    { value: 4, label: "4 viên / ngày (Dưỡng ẩm da: 2 viên × 2 lần)" }
+  ] },
+  SP28: { totalUnits: 30, unit: "ống", boxLabel: "hộp", defaultDose: 1, doseOptions: [{ value: 1, label: "1 ống / ngày (25ml — chuẩn NSX)" }] },
+  SP29: { totalUnits: 60, unit: "viên", boxLabel: "lọ", defaultDose: 2, doseOptions: [{ value: 2, label: "2 viên / ngày (1 viên × 2 lần)" }] },
+  SP30: { totalUnits: 10, unit: "chai", boxLabel: "hộp", defaultDose: 1, doseOptions: [{ value: 1, label: "1 chai / ngày (50ml — chuẩn NSX)" }] },
+  SP31: { totalUnits: 30, unit: "viên", boxLabel: "hộp", defaultDose: 1, doseOptions: [{ value: 1, label: "1 viên / ngày (Trong bữa ăn)" }] },
+  SP32: { totalUnits: 90, unit: "viên", boxLabel: "lọ", defaultDose: 1, doseOptions: [{ value: 1, label: "1 viên / ngày (Người lớn — chuẩn NSX)" }] },
+  SP33: { totalUnits: 30, unit: "viên", boxLabel: "lọ", defaultDose: 1, doseOptions: [{ value: 1, label: "1 viên / ngày (Cùng bữa ăn)" }] },
+  SP34: { totalUnits: 150, unit: "viên", boxLabel: "lọ", defaultDose: 2, doseOptions: [
+    { value: 1, label: "1 viên / ngày (Trẻ ≥ 2 tuổi / Duy trì)" },
+    { value: 2, label: "2 viên / ngày (Bổ sung tiêu chuẩn)" },
+    { value: 3, label: "3 viên / ngày (Người lớn tối đa)" }
+  ] },
+  SP35: { totalUnits: 60, unit: "viên", boxLabel: "lọ", defaultDose: 3, doseOptions: [{ value: 3, label: "3 viên / ngày (Chuẩn 2000FU — NSX)" }] },
+  SP36: { totalUnits: 400, unit: "viên", boxLabel: "lọ", defaultDose: 2, doseOptions: [
+    { value: 1, label: "1 viên / ngày (Sức khỏe chung / Trẻ 1–12 tuổi)" },
+    { value: 2, label: "2 viên / ngày (Tim mạch / Mẹ bầu & cho con bú)" },
+    { value: 3, label: "3 viên / ngày (Não bộ, thần kinh, mắt)" },
+    { value: 6, label: "6 viên / ngày (Cân bằng tâm trạng: 3 viên × 2 lần)" },
+    { value: 7, label: "7 viên / ngày (Hỗ trợ giảm lipid máu)" },
+    { value: 10, label: "10 viên / ngày (Hỗ trợ khớp: 5 viên × 2 lần)" }
+  ] },
+  SP37: { totalUnits: 60, unit: "viên", boxLabel: "lọ", defaultDose: 2, doseOptions: [{ value: 2, label: "2 viên / ngày (Sáng 1, tối 1 — chuẩn NSX)" }] },
+  SP38: { totalUnits: 100, unit: "viên", boxLabel: "lọ", defaultDose: 1, doseOptions: [{ value: 1, label: "1 viên / ngày (Sau ăn — chuẩn NSX)" }] },
+  SP39: { totalUnits: 60, unit: "viên", boxLabel: "lọ", defaultDose: 2, doseOptions: [{ value: 2, label: "2 viên / ngày (Cùng bữa ăn)" }] },
+  SP40: { totalUnits: 900, unit: "viên", boxLabel: "lọ", defaultDose: 10, doseOptions: [{ value: 10, label: "10 viên / ngày (Liều chuẩn 1500mg — NSX)" }] },
+  SP41: { totalUnits: 30, unit: "viên", boxLabel: "hộp", defaultDose: 1, doseOptions: [{ value: 1, label: "1 viên / ngày (Mẹ bầu — chuẩn NSX)" }] },
+  SP42: { totalUnits: 60, unit: "viên", boxLabel: "lọ", defaultDose: 2, doseOptions: [{ value: 2, label: "2 viên / ngày (1 viên × 2 lần)" }] },
+  SP43: { totalUnits: 300, unit: "giọt", boxLabel: "lọ", specDetail: "Lọ 10ml (~300 giọt, 0,2ml = 6 giọt)", defaultDose: 6, doseOptions: [
+    { value: 6, label: "6 giọt / ngày (Trẻ 0–12 tháng)" },
+    { value: 7, label: "7 giọt / ngày (Trẻ 1–3 tuổi: 6–8 giọt)" },
+    { value: 10, label: "10 giọt / ngày (Trẻ 3–12 tuổi: 8–12 giọt)" },
+    { value: 12, label: "12 giọt / ngày (Người lớn)" }
+  ] },
+  SP44: { totalUnits: 60, unit: "viên", boxLabel: "lọ", defaultDose: 1, doseOptions: [{ value: 1, label: "1 viên / ngày (Trẻ 7 tháng–6 tuổi)" }] },
+  SP45: { totalUnits: 60, unit: "viên", boxLabel: "lọ", defaultDose: 2, doseOptions: [
+    { value: 1, label: "1 viên / ngày (Trẻ 6–8 tuổi)" },
+    { value: 2, label: "2 viên / ngày (Trẻ 9–13 tuổi)" },
+    { value: 3, label: "3 viên / ngày (14–24 tuổi)" }
+  ] },
+  SP46: { totalUnits: 73, unit: "muỗng", boxLabel: "hũ", specDetail: "Hũ 5 lbs / 2,27kg (~73 lần dùng, ~31g/muỗng)", defaultDose: 2, doseOptions: [
+    { value: 1, label: "1 muỗng / ngày (Bổ sung cơ bản)" },
+    { value: 2, label: "2 muỗng / ngày (Sáng & sau tập — khuyến cáo)" }
+  ] },
+  SP47: { totalUnits: 71, unit: "muỗng", boxLabel: "hũ", specDetail: "Hũ 5 lbs / 2,27kg (71 lần dùng)", defaultDose: 1, doseOptions: [
+    { value: 1, label: "1 muỗng / ngày (Sau tập)" },
+    { value: 2, label: "2 muỗng / ngày (Tăng cơ cường độ cao)" }
+  ] },
+  SP48: { totalUnits: 70, unit: "muỗng", boxLabel: "hũ", specDetail: "Hũ 5 lbs / 2,27kg (~70 lần dùng, 32g/muỗng)", defaultDose: 2, doseOptions: [
+    { value: 1, label: "1 muỗng / ngày (Bổ sung cơ bản)" },
+    { value: 2, label: "2 muỗng / ngày (Sáng & sau tập — khuyến cáo)" }
+  ] },
+  SP49: { totalUnits: 60, unit: "muỗng", boxLabel: "hũ", specDetail: "Hũ 300g (60 lần dùng, 5g/muỗng)", defaultDose: 1, doseOptions: [
+    { value: 1, label: "1 muỗng / ngày (Giai đoạn duy trì)" },
+    { value: 4, label: "4 muỗng / ngày (Giai đoạn nạp 4–5 ngày đầu)" }
+  ] },
+  SP50: { totalUnits: 90, unit: "viên", boxLabel: "lọ", defaultDose: 3, doseOptions: [{ value: 3, label: "3 viên / ngày (1 viên × 3 lần — chuẩn NSX)" }] },
+  SP51: { totalUnits: 120, unit: "ml", boxLabel: "chai", defaultDose: 4, doseOptions: [
+    { value: 3, label: "3 ml / ngày (Trẻ ~15 kg: 1ml/5kg)" },
+    { value: 4, label: "4 ml / ngày (Trẻ ~20 kg)" },
+    { value: 5, label: "5 ml / ngày (Trẻ ~25 kg)" },
+    { value: 6, label: "6 ml / ngày (Trẻ ~30 kg)" }
+  ] },
+  SP52: { totalUnits: 20, unit: "gói", boxLabel: "hộp", defaultDose: 1, doseOptions: [{ value: 1, label: "1 gói / ngày (Trẻ > 4 tuổi — chuẩn NSX)" }] },
+  SP53: { totalUnits: 100, unit: "viên", boxLabel: "lọ", defaultDose: 4, doseOptions: [
+    { value: 2, label: "2 viên / ngày (Liều tối thiểu)" },
+    { value: 3, label: "3 viên / ngày (Liều trung bình)" },
+    { value: 4, label: "4 viên / ngày (1 viên × 4 lần — chuẩn NSX)" }
+  ] },
+  SP54: { totalUnits: 60, unit: "viên", boxLabel: "lọ", defaultDose: 2, doseOptions: [{ value: 2, label: "2 viên / ngày (Người lớn — chuẩn NSX)" }] },
+  SP55: { totalUnits: 60, unit: "viên", boxLabel: "hộp", defaultDose: 2, doseOptions: [
+    { value: 1, label: "1 viên / ngày (1 lần/ngày)" },
+    { value: 2, label: "2 viên / ngày (Sáng & trưa)" }
+  ] },
+  SP56: { totalUnits: 60, unit: "viên", boxLabel: "lọ", defaultDose: 2, doseOptions: [{ value: 2, label: "2 viên / ngày (Trong/sau ăn)" }] },
+  SP57: { totalUnits: 30, unit: "viên", boxLabel: "hộp", defaultDose: 1, doseOptions: [{ value: 1, label: "1 viên / ngày (Ngay sau ăn)" }] },
+  SP58: { totalUnits: 30, unit: "viên", boxLabel: "hộp", defaultDose: 2, maxCourseDays: 21, courseNote: "Nhà sản xuất khuyến cáo mỗi đợt chỉ nên dùng 2–3 tuần (tối đa 21 ngày), khi ngủ tốt nên dừng lại.", doseOptions: [{ value: 2, label: "2 viên / ngày (Trước ngủ 30–60 phút)" }] },
+  SP59: { totalUnits: 60, unit: "viên", boxLabel: "lọ", defaultDose: 2, doseOptions: [{ value: 2, label: "2 viên / ngày (Liều chuẩn NSX)" }] },
+  SP60: { totalUnits: 30, unit: "gói", boxLabel: "hộp", defaultDose: 2, doseOptions: [
+    { value: 1, label: "1 gói / ngày (Trẻ < 1 tuổi)" },
+    { value: 2, label: "2 gói / ngày (Trẻ 1–3 tuổi: 1–2 gói)" },
+    { value: 3, label: "3 gói / ngày (Trẻ > 3 tuổi: 2–3 gói)" },
+    { value: 4, label: "4 gói / ngày (Người lớn: 3–4 gói)" }
+  ] },
+  SP61: { totalUnits: 30, unit: "gói", boxLabel: "hộp", defaultDose: 2, doseOptions: [
+    { value: 1, label: "1 gói / ngày (Trẻ > 2 tuổi / Duy trì)" },
+    { value: 2, label: "2 gói / ngày (Người lớn tiêu chuẩn)" },
+    { value: 4, label: "4 gói / ngày (Phòng rối loạn tiêu hóa: 2–6 gói)" }
+  ] },
+  SP62: { totalUnits: 200, unit: "viên", boxLabel: "lọ", defaultDose: 1, doseOptions: [
+    { value: 1, label: "1 viên / ngày (Bổ sung cơ bản)" },
+    { value: 2, label: "2 viên / ngày (Liều tăng cường)" }
+  ] },
+  SP63: { totalUnits: 100, unit: "viên", boxLabel: "lọ", defaultDose: 1, doseOptions: [{ value: 1, label: "1 viên / ngày (Người lớn — chuẩn NSX)" }] },
+  SP64: { totalUnits: 20, unit: "viên sủi", boxLabel: "tuýp", defaultDose: 1, doseOptions: [{ value: 1, label: "1 viên sủi / ngày (Pha 200ml nước)" }] },
+  SP65: { totalUnits: 40, unit: "viên", boxLabel: "hộp", defaultDose: 2, doseOptions: [{ value: 2, label: "2 viên / ngày (Liều chuẩn NSX)" }] },
+  SP66: { totalUnits: 30, unit: "viên", boxLabel: "hộp", defaultDose: 1, doseOptions: [{ value: 1, label: "1 viên / ngày (Buổi sáng sau ăn)" }] },
+  SP67: { totalUnits: 90, unit: "viên", boxLabel: "hộp", defaultDose: 3, doseOptions: [
+    { value: 1, label: "1 viên / ngày (Liều nhẹ)" },
+    { value: 2, label: "2 viên / ngày (Liều trung bình)" },
+    { value: 3, label: "3 viên / ngày (Liều chuẩn 15mg Lutein)" }
+  ] },
+  SP68: { totalUnits: 90, unit: "viên", boxLabel: "lọ", defaultDose: 3, doseOptions: [
+    { value: 2, label: "2 viên / ngày (Liều tối thiểu)" },
+    { value: 3, label: "3 viên / ngày (Liều trung bình)" },
+    { value: 5, label: "5 viên / ngày (Liều tối đa NSX)" }
+  ] },
+  SP69: { totalUnits: 60, unit: "viên", boxLabel: "lọ", defaultDose: 4, doseOptions: [{ value: 4, label: "4 viên / ngày (2 viên × 2 lần — chuẩn NSX)" }] },
+  SP70: { totalUnits: 30, unit: "viên", boxLabel: "hộp", defaultDose: 2, doseOptions: [{ value: 2, label: "2 viên / ngày (Trong bữa ăn)" }] },
+  SP71: { totalUnits: 60, unit: "viên", boxLabel: "lọ", defaultDose: 2, doseOptions: [
+    { value: 1, label: "1 viên / ngày (Duy trì)" },
+    { value: 2, label: "2 viên / ngày (Tăng cường)" }
+  ] },
+  SP72: { totalUnits: 130, unit: "viên", boxLabel: "lọ", defaultDose: 2, doseOptions: [{ value: 2, label: "2 viên / ngày (≥ 13 tuổi & Người lớn)" }] },
+  SP73: { totalUnits: 30, unit: "viên", boxLabel: "hộp", defaultDose: 1, doseOptions: [{ value: 1, label: "1 viên / ngày (Trong bữa ăn)" }] },
+  SP74: { totalUnits: 120, unit: "viên", boxLabel: "hộp", defaultDose: 4, doseOptions: [{ value: 4, label: "4 viên / ngày (Liều chuẩn NSX)" }] },
+  SP75: { totalUnits: 100, unit: "viên", boxLabel: "lọ", defaultDose: 1, doseOptions: [{ value: 1, label: "1 viên / ngày (Cùng bữa ăn)" }] },
+  SP76: { totalUnits: 20, unit: "ml", boxLabel: "lọ", defaultDose: 1, openShelfLifeDays: 40, courseNote: "Bảo quản lạnh sau khi mở nắp và sử dụng mỗi lọ trong vòng tối đa 40 ngày.", doseOptions: [
+    { value: 0.5, label: "0,5 ml / ngày (Trẻ < 12 tháng)" },
+    { value: 1, label: "1 ml / ngày (Trẻ 12 tháng–2 tuổi)" },
+    { value: 2, label: "2 ml / ngày (Trẻ từ 2 tuổi: 1–2ml)" }
+  ] },
+  SP77: { totalUnits: 84, unit: "viên", boxLabel: "hộp", specDetail: "Hộp 84 viên (56 viên nén + 28 Omega-3 = 28 ngày)", defaultDose: 3, doseOptions: [{ value: 3, label: "3 viên / ngày (2 viên nén + 1 Omega-3)" }] },
+  SP78: { totalUnits: 500, unit: "giọt", boxLabel: "chai", specDetail: "Chai 20ml (~500 giọt, 2 giọt = 0,08ml)", defaultDose: 2, doseOptions: [
+    { value: 1, label: "1 giọt / ngày (200 IU Vitamin D3)" },
+    { value: 2, label: "2 giọt / ngày (400 IU — chuẩn NSX)" }
+  ] },
+  SP79: { totalUnits: 90, unit: "viên", boxLabel: "lọ", defaultDose: 2, doseOptions: [
+    { value: 1, label: "1 viên / ngày (Trẻ 7–12 tháng: 1–2 viên)" },
+    { value: 2, label: "2 viên / ngày (Trẻ 1–3 tuổi)" },
+    { value: 3, label: "3 viên / ngày (Trẻ 4–8 tuổi)" },
+    { value: 4, label: "4 viên / ngày (Trẻ từ 9 tuổi)" }
+  ] },
+  SP80: { totalUnits: 30, unit: "muỗng", boxLabel: "hộp", specDetail: "Hộp 30 lần dùng (14g/muỗng)", defaultDose: 1, doseOptions: [
+    { value: 1, label: "1 muỗng / ngày (1 buổi tập)" },
+    { value: 2, label: "2 muỗng / ngày (Tập cường độ cao)" }
+  ] },
+  SP81: { totalUnits: 40, unit: "muỗng", boxLabel: "túi", specDetail: "Túi 1kg (40 lần dùng, 25g/muỗng)", defaultDose: 2, doseOptions: [
+    { value: 1, label: "1 muỗng / ngày (Bổ sung cơ bản)" },
+    { value: 2, label: "2 muỗng / ngày (Sáng & sau tập — khuyến cáo)" }
+  ] },
+  SP82: { totalUnits: 60, unit: "viên", boxLabel: "lọ", defaultDose: 2, maxCourseDays: 60, courseNote: "Không dùng quá 2 viên trong 24 giờ và chỉ dùng liên tục tối đa 2 tháng (60 ngày).", doseOptions: [
+    { value: 1, label: "1 viên / ngày (Tuần đầu làm quen)" },
+    { value: 2, label: "2 viên / ngày (Từ tuần 2 — tối đa 2 viên/24h)" }
+  ] }
+};
+
+function getProductDosageProfile(product) {
+  if (!product) {
+    return { totalUnits: 60, unit: "viên", boxLabel: "hộp", defaultDose: 1, doseOptions: [{ value: 1, label: "1 viên / ngày" }] };
+  }
+  if (product.id && PRODUCT_DOSAGE_PROFILES[product.id]) {
+    return PRODUCT_DOSAGE_PROFILES[product.id];
+  }
+  // Fallback thông minh cho sản phẩm mới do Quản trị viên thêm sau
+  const pkgText = String(product.packaging || product.name || "").toLowerCase();
+  const usageText = String(product.usage || "").toLowerCase();
+  let totalUnits = 60;
+  let unit = "viên";
+  let boxLabel = "hộp";
+
+  const blisterMatch = pkgText.match(/(\d+)\s*vỉ\s*[x×]\s*(\d+)\s*(viên)/i);
+  if (blisterMatch) {
+    totalUnits = parseInt(blisterMatch[1], 10) * parseInt(blisterMatch[2], 10);
+    unit = "viên";
+  } else {
+    const stdMatch = pkgText.match(/(\d+)\s*(viên|gói|ống|chai|lần dùng|muỗng|ml)/i);
+    if (stdMatch) {
+      totalUnits = Math.max(1, parseInt(stdMatch[1], 10));
+      unit = stdMatch[2] === "lần dùng" ? "muỗng" : stdMatch[2];
+    }
+  }
+  if (pkgText.includes("lọ")) boxLabel = "lọ";
+  else if (pkgText.includes("chai")) boxLabel = "chai";
+  else if (pkgText.includes("tuýp")) boxLabel = "tuýp";
+  else if (pkgText.includes("hũ")) boxLabel = "hũ";
+  else if (pkgText.includes("túi")) boxLabel = "túi";
+
+  let defaultDose = 1;
+  const doseMatch = usageText.match(/(\d+(?:[.,]\d+)?)\s*(?:viên|gói|ống|chai|muỗng|ml|giọt)\s*(?:\/|\s*mỗi)\s*ngày/i);
+  if (doseMatch) {
+    defaultDose = Math.max(0.5, parseFloat(doseMatch[1].replace(",", ".")));
+  }
+  const doseOptions = [
+    { value: defaultDose, label: `${String(defaultDose).replace(".", ",")} ${unit} / ngày (Theo hướng dẫn)` }
+  ];
+  return { totalUnits, unit, boxLabel, defaultDose, doseOptions };
+}
+
 if (typeof window !== "undefined") {
   window.CATALOG_PRODUCTS_50 = CATALOG_PRODUCTS_50;
+  window.PRODUCT_DOSAGE_PROFILES = PRODUCT_DOSAGE_PROFILES;
+  window.getProductDosageProfile = getProductDosageProfile;
 }

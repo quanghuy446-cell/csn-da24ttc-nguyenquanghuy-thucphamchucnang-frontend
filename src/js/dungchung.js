@@ -8,6 +8,22 @@ const SITE_BRAND = {
     address: '126 Nguyễn Thiện Thành, Phường 5, Thành phố Trà Vinh, Tỉnh Trà Vinh'
 };
 
+function isInHtmlSubdir() {
+    return /\/src\/html\//i.test(window.location.pathname || '');
+}
+
+function pageUrl(target) {
+    const clean = String(target || '');
+    if (/^(https?:|mailto:|tel:|#|\/)/i.test(clean)) return clean;
+    if (/^index\.html([?#].*)?$/i.test(clean)) {
+        return isInHtmlSubdir() ? '../../' + clean : clean;
+    }
+    if (/^[a-z0-9-]+\.html([?#].*)?$/i.test(clean)) {
+        return isInHtmlSubdir() ? clean : 'src/html/' + clean;
+    }
+    return clean;
+}
+
 const PRODUCT_CATEGORIES = [
     { name: 'Tăng đề kháng và Miễn dịch', sub: 'Vitamin C, Kẽm, đa sinh tố tăng đề kháng' },
     { name: 'Bổ não và Tăng cường trí nhớ', sub: 'Ginkgo Biloba, dưỡng não, tăng tập trung' },
@@ -183,7 +199,7 @@ function renderProductCardHtml(item, options = {}) {
         <div class="${colClass}">
             <div class="product-card">
                 <div class="product-img-wrap">
-                    <a href="chitiet.html?id=${encodeURIComponent(item.id)}" class="d-flex align-items-center justify-content-center w-100 h-100 text-decoration-none">
+                    <a href="${pageUrl(`chitiet.html?id=${encodeURIComponent(item.id)}`)}" class="d-flex align-items-center justify-content-center w-100 h-100 text-decoration-none">
                         <img src="${item.img}" alt="${item.name}" loading="lazy">
                     </a>
                     <button type="button" class="btn-wishlist ${isFav ? 'active' : ''}" onclick="toggleFavoriteCommon('${item.id}', event, ${onFavCb})" title="${isFav ? 'Bỏ yêu thích' : 'Thêm vào yêu thích'}">&hearts;</button>
@@ -191,7 +207,7 @@ function renderProductCardHtml(item, options = {}) {
                 </div>
                 <div>
                     ${brandOrigin ? `<div class="product-card-meta-top">${brandOrigin}</div>` : ''}
-                    <a href="chitiet.html?id=${encodeURIComponent(item.id)}" class="product-name" title="${item.name}">${item.name}</a>
+                    <a href="${pageUrl(`chitiet.html?id=${encodeURIComponent(item.id)}`)}" class="product-name" title="${item.name}">${item.name}</a>
                     <div class="product-price-sale">${price.toLocaleString('vi-VN')}<u>đ</u></div>
                     ${priceOldHtml}
                     <div class="small mt-1 text-truncate">${subInfoHtml}</div>
@@ -312,7 +328,7 @@ function showAddToCartPopup(prod, qtyInCart) {
             </div>
             <div class="d-flex gap-2">
                 <button type="button" class="btn-cart-popup-continue" onclick="closeAddToCartPopup()">Tiếp tục mua sắm</button>
-                <a href="giohang.html" class="btn-cart-popup-view">Xem giỏ hàng</a>
+                <a href="${pageUrl('giohang.html')}" class="btn-cart-popup-view">Xem giỏ hàng</a>
             </div>
         </div>
     `;
@@ -381,39 +397,456 @@ function toggleFavoriteCommon(prodId, event, onAfterChange) {
 }
 
 const VOUCHERS_LIST = [
-    { code: 'SUCKHOE10', type: 'percent', value: 10, minOrder: 0, maxDiscount: 150000, desc: 'Giảm 10% tối đa 150.000đ cho mọi đơn hàng' },
-    { code: 'GIAM50K', type: 'fixed', value: 50000, minOrder: 500000, maxDiscount: 50000, desc: 'Giảm ngay 50.000đ cho đơn từ 500.000đ' },
-    { code: 'NEWUSER30', type: 'fixed', value: 30000, minOrder: 200000, maxDiscount: 30000, desc: 'Ưu đãi 30.000đ cho đơn từ 200.000đ' },
-    { code: 'VIP100K', type: 'fixed', value: 100000, minOrder: 1000000, maxDiscount: 100000, desc: 'Giảm 100.000đ cho đơn từ 1.000.000đ' }
+    {
+        code: 'SUCKHOE10',
+        title: 'Giảm 10% toàn sàn',
+        shortVal: '-10%',
+        tag: 'Phổ biến',
+        theme: 'green',
+        type: 'percent',
+        value: 10,
+        minOrder: 0,
+        maxDiscount: 150000,
+        expiry: '2026-12-31',
+        firstOrderOnly: false,
+        onePerUser: false,
+        desc: 'Giảm 10% tối đa 150.000đ cho mọi đơn hàng'
+    },
+    {
+        code: 'NEWUSER30',
+        title: 'Ưu đãi khách hàng mới',
+        shortVal: '-30K',
+        tag: 'Khách mới',
+        theme: 'gold',
+        type: 'fixed',
+        value: 30000,
+        minOrder: 200000,
+        maxDiscount: 30000,
+        expiry: '2026-12-31',
+        firstOrderOnly: true,
+        onePerUser: true,
+        desc: 'Giảm ngay 30.000đ cho đơn đầu tiên từ 200.000đ'
+    },
+    {
+        code: 'FREESHIP30',
+        title: 'Miễn phí vận chuyển',
+        shortVal: 'FREESHIP',
+        tag: 'Vận chuyển',
+        theme: 'shipping',
+        type: 'shipping',
+        value: 30000,
+        minOrder: 250000,
+        maxDiscount: 30000,
+        expiry: '2026-12-31',
+        firstOrderOnly: false,
+        onePerUser: false,
+        desc: 'Giảm tối đa 30.000đ phí vận chuyển cho đơn từ 250.000đ'
+    },
+    {
+        code: 'GIAM50K',
+        title: 'Giảm trực tiếp 50.000đ',
+        shortVal: '-50K',
+        tag: 'Tiết kiệm',
+        theme: 'green',
+        type: 'fixed',
+        value: 50000,
+        minOrder: 500000,
+        maxDiscount: 50000,
+        expiry: '2026-12-31',
+        firstOrderOnly: false,
+        onePerUser: false,
+        desc: 'Giảm ngay 50.000đ cho đơn hàng từ 500.000đ'
+    },
+    {
+        code: 'VIP100K',
+        title: 'Ưu đãi đơn lớn 100K',
+        shortVal: '-100K',
+        tag: 'Đơn lớn',
+        theme: 'gold',
+        type: 'fixed',
+        value: 100000,
+        minOrder: 1000000,
+        maxDiscount: 100000,
+        expiry: '2026-12-31',
+        firstOrderOnly: false,
+        onePerUser: true,
+        desc: 'Giảm 100.000đ cho đơn hàng từ 1.000.000đ (1 lần/tài khoản)'
+    }
 ];
 
-function calculateVoucherDiscount(code, subTotal) {
-    const clean = (code || '').trim().toUpperCase();
-    const voucher = VOUCHERS_LIST.find(v => v.code === clean);
-    if (!voucher) return { valid: false, message: 'Mã giảm giá không tồn tại!', discount: 0 };
-    if (subTotal < voucher.minOrder) {
-        return {
-            valid: false,
-            message: `Mã ${voucher.code} áp dụng cho đơn từ ${voucher.minOrder.toLocaleString('vi-VN')}đ.`,
-            discount: 0
-        };
+function getSavedVoucherCodes() {
+    const key = getUserStorageKey('savedVoucherWallet') || 'savedVoucherWallet_guest';
+    try {
+        const arr = JSON.parse(localStorage.getItem(key));
+        return Array.isArray(arr) ? arr : [];
+    } catch (_) {
+        return [];
     }
-    let discount = voucher.type === 'percent'
-        ? Math.min(Math.round(subTotal * voucher.value / 100), voucher.maxDiscount)
-        : voucher.value;
-    discount = Math.min(discount, subTotal);
-    return { valid: true, voucher, discount, message: `Áp dụng mã ${voucher.code} thành công (-${discount.toLocaleString('vi-VN')}đ).` };
 }
 
-function getBestVoucherForAmount(amount) {
+function isVoucherSaved(code) {
+    const clean = (code || '').trim().toUpperCase();
+    return getSavedVoucherCodes().includes(clean);
+}
+
+function saveVoucherToWallet(code) {
+    const clean = (code || '').trim().toUpperCase();
+    if (!clean) return false;
+    const key = getUserStorageKey('savedVoucherWallet') || 'savedVoucherWallet_guest';
+    const list = getSavedVoucherCodes();
+    if (!list.includes(clean)) {
+        list.push(clean);
+        localStorage.setItem(key, JSON.stringify(list));
+    }
+    return true;
+}
+
+function getUserOrderStatsForVoucher() {
+    const userEmail = getCurrentUserEmail();
+    if (!userEmail) return { orderCount: 0, usedCodes: new Set() };
+    const orders = JSON.parse(localStorage.getItem('ordersList')) || [];
+    let orderCount = 0;
+    const usedCodes = new Set();
+    orders.forEach(ord => {
+        const st = ord.orderStatus || ord.status || '';
+        if (st === 'Đã hủy') return;
+        const owner = (ord.userEmail || ord.email || '').trim().toLowerCase();
+        if (owner !== userEmail) return;
+        orderCount += 1;
+        if (ord.voucherCode) usedCodes.add(String(ord.voucherCode).trim().toUpperCase());
+    });
+    return { orderCount, usedCodes };
+}
+
+function formatVoucherExpiry(isoDate) {
+    if (!isoDate) return '31/12/2026';
+    const parts = String(isoDate).split('-');
+    return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : isoDate;
+}
+
+function evaluateVoucher(code, subTotal, baseShippingFee = null) {
+    const clean = (code || '').trim().toUpperCase();
+    const voucher = VOUCHERS_LIST.find(v => v.code === clean);
+    const shipFee = baseShippingFee !== null ? baseShippingFee : ((subTotal > 0 && subTotal < 500000) ? 30000 : 0);
+
+    if (!voucher) {
+        return { valid: false, discount: 0, shippingDiscount: 0, totalSavings: 0, missingAmount: 0, reason: 'not_found', message: 'Mã giảm giá không tồn tại!' };
+    }
+    if (voucher.expiry) {
+        const expDate = new Date(voucher.expiry + 'T23:59:59');
+        if (!isNaN(expDate.getTime()) && new Date() > expDate) {
+            return { valid: false, voucher, discount: 0, shippingDiscount: 0, totalSavings: 0, missingAmount: 0, reason: 'expired', message: `Mã ${voucher.code} đã hết hạn sử dụng.` };
+        }
+    }
+    const stats = getUserOrderStatsForVoucher();
+    if (voucher.firstOrderOnly && stats.orderCount > 0) {
+        return { valid: false, voucher, discount: 0, shippingDiscount: 0, totalSavings: 0, missingAmount: 0, reason: 'first_order_only', message: `Mã ${voucher.code} chỉ áp dụng cho đơn hàng đầu tiên.` };
+    }
+    if (voucher.onePerUser && stats.usedCodes.has(voucher.code)) {
+        return { valid: false, voucher, discount: 0, shippingDiscount: 0, totalSavings: 0, missingAmount: 0, reason: 'already_used', message: `Bạn đã sử dụng mã ${voucher.code} ở đơn hàng trước.` };
+    }
+    if (subTotal < voucher.minOrder) {
+        const missing = voucher.minOrder - subTotal;
+        return {
+            valid: false,
+            voucher,
+            discount: 0,
+            shippingDiscount: 0,
+            totalSavings: 0,
+            missingAmount: missing,
+            reason: 'min_order',
+            message: `Mua thêm ${missing.toLocaleString('vi-VN')}đ để dùng mã ${voucher.code} (đơn từ ${voucher.minOrder.toLocaleString('vi-VN')}đ).`
+        };
+    }
+
+    let discount = 0;
+    let shippingDiscount = 0;
+    if (voucher.type === 'shipping') {
+        if (shipFee <= 0) {
+            return {
+                valid: false,
+                voucher,
+                discount: 0,
+                shippingDiscount: 0,
+                totalSavings: 0,
+                missingAmount: 0,
+                reason: 'already_freeship',
+                message: 'Đơn hàng đã được miễn phí vận chuyển (từ 500.000đ), hãy chọn mã giảm giá tiền hàng.'
+            };
+        }
+        shippingDiscount = Math.min(voucher.value, shipFee);
+    } else if (voucher.type === 'percent') {
+        discount = Math.min(Math.round(subTotal * voucher.value / 100), voucher.maxDiscount);
+        discount = Math.min(discount, subTotal);
+    } else {
+        discount = Math.min(voucher.value, subTotal);
+    }
+
+    const totalSavings = discount + shippingDiscount;
+    const saveMsg = voucher.type === 'shipping'
+        ? `Áp dụng mã ${voucher.code}: Miễn phí vận chuyển (-${shippingDiscount.toLocaleString('vi-VN')}đ).`
+        : `Áp dụng mã ${voucher.code} thành công (-${discount.toLocaleString('vi-VN')}đ).`;
+
+    return {
+        valid: true,
+        voucher,
+        discount,
+        shippingDiscount,
+        totalSavings,
+        missingAmount: 0,
+        reason: 'ok',
+        message: saveMsg
+    };
+}
+
+function calculateVoucherDiscount(code, subTotal, baseShippingFee = null) {
+    return evaluateVoucher(code, subTotal, baseShippingFee);
+}
+
+function getBestVoucherForAmount(amount, baseShippingFee = null) {
     let best = null;
     VOUCHERS_LIST.forEach(v => {
-        const res = calculateVoucherDiscount(v.code, amount);
-        if (res.valid && (!best || res.discount > best.discount)) {
+        const res = evaluateVoucher(v.code, amount, baseShippingFee);
+        if (res.valid && (!best || res.totalSavings > best.totalSavings)) {
             best = res;
         }
     });
     return best;
+}
+
+let voucherPickerContext = { subTotal: 0, shippingFee: 0, onChange: null };
+
+function unlockBodyScrollIfNoModal() {
+    if (!document.querySelector('.modal.show')) {
+        document.body.classList.remove('modal-open');
+        document.body.style.removeProperty('overflow');
+        document.body.style.removeProperty('padding-right');
+        document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+    }
+}
+
+function ensureVoucherPickerModal() {
+    if (document.getElementById('voucherPickerModal')) return;
+    const wrap = document.createElement('div');
+    wrap.innerHTML = `
+        <div class="modal fade" id="voucherPickerModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-content border-0 shadow-lg rounded-4">
+                    <div class="modal-header bg-success text-white border-0 py-3 px-4 rounded-top-4">
+                        <h6 class="modal-title fw-bold m-0">Chọn An Tâm Mart Voucher</h6>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body p-3 p-md-4 bg-light" style="max-height: 64vh; overflow-y: auto; -webkit-overflow-scrolling: touch;">
+                        <div class="bg-white p-2 rounded-3 border mb-3">
+                            <div class="input-group input-group-sm">
+                                <input type="text" id="voucherModalManualInput" class="form-control text-uppercase border-0" placeholder="Nhập mã giảm giá (VD: SUCKHOE10, GIAM50K...)">
+                                <button type="button" class="btn btn-success fw-semibold px-3 rounded-2" onclick="applyManualVoucherFromModal()">Áp dụng</button>
+                            </div>
+                            <div id="voucherModalManualErr" class="small text-danger px-2 pt-1" style="display: none;"></div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small fw-bold text-secondary">Danh sách ưu đãi khả dụng</span>
+                            <span class="small text-muted" id="voucherModalOrderHint"></span>
+                        </div>
+                        <div id="voucherModalList" class="d-flex flex-column gap-2"></div>
+                    </div>
+                    <div class="modal-footer bg-white border-top py-2 px-4 rounded-bottom-4 d-flex justify-content-between align-items-center">
+                        <button type="button" class="btn btn-outline-secondary btn-sm fw-semibold" onclick="clearVoucherFromModal()">Bỏ chọn mã</button>
+                        <button type="button" class="btn btn-success btn-sm fw-bold px-4" data-bs-dismiss="modal">Xong</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    const modalEl = wrap.firstElementChild;
+    document.body.appendChild(modalEl);
+    modalEl.addEventListener('hidden.bs.modal', unlockBodyScrollIfNoModal);
+}
+
+function renderVoucherPickerList() {
+    const listEl = document.getElementById('voucherModalList');
+    const hintEl = document.getElementById('voucherModalOrderHint');
+    if (!listEl) return;
+    const { subTotal, shippingFee } = voucherPickerContext;
+    if (hintEl) hintEl.textContent = `Tạm tính: ${subTotal.toLocaleString('vi-VN')}đ`;
+
+    const appliedCode = getAppliedVoucherCode();
+    const best = getBestVoucherForAmount(subTotal, shippingFee);
+    const bestCode = best ? best.voucher.code : '';
+
+    const evaluated = VOUCHERS_LIST.map(v => ({
+        v,
+        res: evaluateVoucher(v.code, subTotal, shippingFee),
+        saved: isVoucherSaved(v.code)
+    }));
+    evaluated.sort((a, b) => {
+        if (a.res.valid !== b.res.valid) return a.res.valid ? -1 : 1;
+        return (b.res.totalSavings || 0) - (a.res.totalSavings || 0);
+    });
+
+    listEl.innerHTML = evaluated.map(({ v, res, saved }) => {
+        const isSelected = appliedCode === v.code && res.valid;
+        const isBest = res.valid && v.code === bestCode;
+        const stubTheme = v.theme === 'shipping' ? 'theme-shipping' : (v.theme === 'gold' ? 'theme-gold' : '');
+        const pct = v.minOrder > 0 ? Math.min(100, Math.round((subTotal / v.minOrder) * 100)) : 100;
+
+        let actionHtml = '';
+        if (res.valid) {
+            actionHtml = isSelected
+                ? `<button type="button" class="btn btn-outline-danger btn-sm fw-semibold text-nowrap py-1 px-2" style="font-size: 11px;" onclick="selectVoucherFromModal('')">Bỏ chọn</button>`
+                : `<button type="button" class="btn btn-success btn-sm fw-semibold text-nowrap py-1 px-3" style="font-size: 11px;" onclick="selectVoucherFromModal('${v.code}')">Áp dụng</button>`;
+        } else {
+            actionHtml = `<span class="badge bg-secondary-subtle text-secondary text-nowrap" style="font-size: 10px;">Chưa đủ ĐK</span>`;
+        }
+
+        let statusHtml = '';
+        if (res.valid) {
+            statusHtml = `<div class="text-success fw-semibold" style="font-size: 11px;">Tiết kiệm ${res.totalSavings.toLocaleString('vi-VN')}đ cho đơn này</div>`;
+        } else if (res.reason === 'min_order') {
+            statusHtml = `
+                <div class="text-danger" style="font-size: 11px;">Mua thêm <strong>${res.missingAmount.toLocaleString('vi-VN')}đ</strong> để dùng mã này</div>
+                <div class="progress mt-1" style="height: 4px;"><div class="progress-bar bg-warning" style="width: ${pct}%;"></div></div>
+            `;
+        } else {
+            statusHtml = `<div class="text-muted" style="font-size: 11px;">${res.message}</div>`;
+        }
+
+        return `
+            <div class="voucher-ticket ${isSelected ? 'is-selected' : ''} ${!res.valid ? 'is-disabled' : ''}">
+                <div class="voucher-ticket-stub ${stubTheme}">
+                    <div class="voucher-ticket-val">${v.shortVal}</div>
+                    <span class="voucher-ticket-tag">${v.tag}</span>
+                </div>
+                <div class="voucher-ticket-body">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div class="min-w-0">
+                            <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
+                                <span class="voucher-code-pill">${v.code}</span>
+                                ${isBest ? '<span class="voucher-best-badge">Tốt nhất</span>' : ''}
+                                ${saved ? '<span class="badge bg-success-subtle text-success" style="font-size: 10px;">Đã lưu</span>' : ''}
+                            </div>
+                            <div class="fw-bold text-dark small">${v.title}</div>
+                            <div class="text-muted" style="font-size: 11px;">${v.minOrder > 0 ? `Đơn tối thiểu ${v.minOrder.toLocaleString('vi-VN')}đ` : 'Không giới hạn đơn tối thiểu'} · HSD: ${formatVoucherExpiry(v.expiry)}</div>
+                        </div>
+                        <div class="flex-shrink-0">${actionHtml}</div>
+                    </div>
+                    ${statusHtml}
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function openVoucherPickerModal(subTotal, shippingFee, onChangeCallback) {
+    ensureVoucherPickerModal();
+    voucherPickerContext = { subTotal: Number(subTotal) || 0, shippingFee: Number(shippingFee) || 0, onChange: onChangeCallback };
+    const manualInput = document.getElementById('voucherModalManualInput');
+    const errEl = document.getElementById('voucherModalManualErr');
+    if (manualInput) manualInput.value = '';
+    if (errEl) { errEl.style.display = 'none'; errEl.textContent = ''; }
+    renderVoucherPickerList();
+    const modalEl = document.getElementById('voucherPickerModal');
+    const inst = bootstrap.Modal.getOrCreateInstance(modalEl);
+    inst.show();
+}
+
+function closeVoucherPickerModalSafe() {
+    const modalEl = document.getElementById('voucherPickerModal');
+    if (modalEl) {
+        const inst = bootstrap.Modal.getInstance(modalEl);
+        if (inst) inst.hide();
+    }
+    setTimeout(unlockBodyScrollIfNoModal, 350);
+}
+
+function selectVoucherFromModal(code) {
+    if (!code) {
+        clearAppliedVoucherCode();
+        showSiteToast('Đã bỏ chọn mã giảm giá.');
+    } else {
+        saveVoucherToWallet(code);
+        setAppliedVoucherCode(code);
+        const res = evaluateVoucher(code, voucherPickerContext.subTotal, voucherPickerContext.shippingFee);
+        if (res.valid) showSiteToast(res.message);
+    }
+    renderVoucherPickerList();
+    if (typeof voucherPickerContext.onChange === 'function') {
+        voucherPickerContext.onChange();
+    }
+    if (code) {
+        closeVoucherPickerModalSafe();
+    }
+}
+
+function applyManualVoucherFromModal() {
+    const input = document.getElementById('voucherModalManualInput');
+    const errEl = document.getElementById('voucherModalManualErr');
+    const code = (input?.value || '').trim().toUpperCase();
+    if (!code) {
+        if (errEl) { errEl.textContent = 'Vui lòng nhập mã giảm giá.'; errEl.style.display = 'block'; }
+        return;
+    }
+    const res = evaluateVoucher(code, voucherPickerContext.subTotal, voucherPickerContext.shippingFee);
+    if (!res.valid) {
+        if (errEl) { errEl.textContent = res.message; errEl.style.display = 'block'; }
+        return;
+    }
+    if (errEl) errEl.style.display = 'none';
+    saveVoucherToWallet(code);
+    setAppliedVoucherCode(code);
+    showSiteToast(res.message);
+    if (typeof voucherPickerContext.onChange === 'function') {
+        voucherPickerContext.onChange();
+    }
+    closeVoucherPickerModalSafe();
+}
+
+function clearVoucherFromModal() {
+    selectVoucherFromModal('');
+    closeVoucherPickerModalSafe();
+}
+
+function renderVoucherSelectorBarHtml(subTotal, shippingFee, onOpenExpr, onClearExpr) {
+    const appliedCode = getAppliedVoucherCode();
+    const evalRes = appliedCode ? evaluateVoucher(appliedCode, subTotal, shippingFee) : null;
+    const best = getBestVoucherForAmount(subTotal, shippingFee);
+
+    if (appliedCode && evalRes && evalRes.valid) {
+        return `
+            <button type="button" class="voucher-selector-bar has-voucher" onclick="${onOpenExpr}">
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                    <span class="badge bg-success">${appliedCode}</span>
+                    <div class="min-w-0">
+                        <div class="small fw-bold text-success text-truncate">Đã giảm ${evalRes.totalSavings.toLocaleString('vi-VN')}đ</div>
+                        <div class="text-muted text-truncate" style="font-size: 11px;">${evalRes.voucher.title}</div>
+                    </div>
+                </div>
+                <span class="small fw-semibold text-success text-nowrap">Đổi mã &rsaquo;</span>
+            </button>
+            <div class="d-flex justify-content-between align-items-center mt-1 px-1">
+                <span class="text-success fw-semibold" style="font-size: 11px;">&#10003; ${evalRes.message}</span>
+                <button type="button" class="btn btn-link btn-sm p-0 text-danger text-decoration-none fw-semibold" style="font-size: 11px;" onclick="${onClearExpr}">Bỏ chọn</button>
+            </div>
+        `;
+    }
+
+    const hint = best
+        ? `Có mã tốt nhất <strong>${best.voucher.code}</strong> (-${best.totalSavings.toLocaleString('vi-VN')}đ)`
+        : 'Chọn hoặc nhập mã ưu đãi của bạn';
+    const invalidNote = (appliedCode && evalRes && !evalRes.valid)
+        ? `<div class="d-flex justify-content-between align-items-center mt-1 px-1"><span class="text-danger" style="font-size: 11px;">${evalRes.message}</span><button type="button" class="btn btn-link btn-sm p-0 text-muted text-decoration-none" style="font-size: 11px;" onclick="${onClearExpr}">Xóa mã</button></div>`
+        : '';
+
+    return `
+        <button type="button" class="voucher-selector-bar" onclick="${onOpenExpr}">
+            <div class="min-w-0">
+                <div class="small fw-bold text-dark">An Tâm Mart Voucher</div>
+                <div class="text-muted text-truncate" style="font-size: 11px;">${hint}</div>
+            </div>
+            <span class="small fw-semibold text-success text-nowrap">Chọn mã &rsaquo;</span>
+        </button>
+        ${invalidNote}
+    `;
 }
 
 function getDefaultProducts() {
@@ -806,17 +1239,17 @@ function renderMegaMenuRightPanel(groupId) {
     rightEl.innerHTML = `
         <div class="mega-right-header">
             <span class="fw-bold text-uppercase small text-dark">${group.title}</span>
-            <a href="${group.allHref}" class="small fw-semibold text-success text-decoration-none">Xem tất cả +</a>
+            <a href="${pageUrl(group.allHref)}" class="small fw-semibold text-success text-decoration-none">Xem tất cả +</a>
         </div>
         <div class="mega-right-body">
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="mega-section-label">${group.sectionTitle}</span>
-                <a href="${group.allHref}" class="small fw-semibold text-success text-decoration-none">Xem tất cả &rsaquo;</a>
+                <a href="${pageUrl(group.allHref)}" class="small fw-semibold text-success text-decoration-none">Xem tất cả &rsaquo;</a>
             </div>
             <div class="row g-2 mb-3">
                 ${group.items.map(it => `
                     <div class="col-md-6">
-                        <a href="${it.cat ? 'sanpham.html?cat=' + encodeURIComponent(it.cat) : 'sanpham.html'}" class="mega-need-link">
+                        <a href="${pageUrl(it.cat ? 'sanpham.html?cat=' + encodeURIComponent(it.cat) : 'sanpham.html')}" class="mega-need-link">
                             <span class="mega-need-icon">${it.icon}</span>
                             <span>${it.label}</span>
                         </a>
@@ -827,7 +1260,7 @@ function renderMegaMenuRightPanel(groupId) {
             <div class="row g-2 mb-3">
                 ${featured.map(p => `
                     <div class="col-4">
-                        <a href="chitiet.html?id=${encodeURIComponent(p.id)}" class="mega-prod-mini">
+                        <a href="${pageUrl(`chitiet.html?id=${encodeURIComponent(p.id)}`)}" class="mega-prod-mini">
                             <img src="${p.img}" alt="${p.name}">
                             <div class="mega-prod-mini-name">${p.name}</div>
                             <div class="mega-prod-mini-price">${(parseInt(p.price) || 0).toLocaleString('vi-VN')}đ</div>
@@ -837,7 +1270,7 @@ function renderMegaMenuRightPanel(groupId) {
             </div>
             <div class="mega-section-label mb-2">THƯƠNG HIỆU NỔI BẬT</div>
             <div class="d-flex flex-wrap gap-2">
-                ${brands.map(b => `<a href="sanpham.html?q=${encodeURIComponent(b)}" class="mega-brand-pill">${b}</a>`).join('')}
+                ${brands.map(b => `<a href="${pageUrl(`sanpham.html?q=${encodeURIComponent(b)}`)}" class="mega-brand-pill">${b}</a>`).join('')}
             </div>
         </div>
     `;
@@ -922,14 +1355,14 @@ function upgradeStorefrontNav() {
 
     if (navList) {
         navList.innerHTML = `
-            <li class="nav-item"><a class="nav-link ${page === 'index.html' || page === '' ? 'active' : ''}" href="index.html">Trang Chủ</a></li>
-            <li class="nav-item"><a class="nav-link ${page === 'gioithieu.html' ? 'active' : ''}" href="gioithieu.html">Giới Thiệu</a></li>
-            <li class="nav-item"><a class="nav-link ${page === 'sanpham.html' && !activeCat ? 'active' : ''}" href="sanpham.html">Tất Cả Sản Phẩm</a></li>
-            <li class="nav-item"><a class="nav-link ${activeCat === 'Tăng đề kháng và Miễn dịch' ? 'active' : ''}" href="sanpham.html?cat=${encodeURIComponent('Tăng đề kháng và Miễn dịch')}">Tăng đề kháng</a></li>
-            <li class="nav-item"><a class="nav-link ${activeCat === 'Bổ não và Tăng cường trí nhớ' ? 'active' : ''}" href="sanpham.html?cat=${encodeURIComponent('Bổ não và Tăng cường trí nhớ')}">Bổ não</a></li>
-            <li class="nav-item"><a class="nav-link ${activeCat === 'Đẹp da, Tóc và Móng' ? 'active' : ''}" href="sanpham.html?cat=${encodeURIComponent('Đẹp da, Tóc và Móng')}">Đẹp da, Tóc, Móng</a></li>
-            <li class="nav-item"><a class="nav-link ${activeCat === 'Mẹ bầu và Em bé' ? 'active' : ''}" href="sanpham.html?cat=${encodeURIComponent('Mẹ bầu và Em bé')}">Mẹ bầu và Em bé</a></li>
-            <li class="nav-item"><a class="nav-link ${page === 'lienhe.html' ? 'active' : ''}" href="lienhe.html">Liên Hệ</a></li>
+            <li class="nav-item"><a class="nav-link ${page === 'index.html' || page === '' ? 'active' : ''}" href="${pageUrl('index.html')}">Trang Chủ</a></li>
+            <li class="nav-item"><a class="nav-link ${page === 'gioithieu.html' ? 'active' : ''}" href="${pageUrl('gioithieu.html')}">Giới Thiệu</a></li>
+            <li class="nav-item"><a class="nav-link ${page === 'sanpham.html' && !activeCat ? 'active' : ''}" href="${pageUrl('sanpham.html')}">Tất Cả Sản Phẩm</a></li>
+            <li class="nav-item"><a class="nav-link ${activeCat === 'Tăng đề kháng và Miễn dịch' ? 'active' : ''}" href="${pageUrl('sanpham.html?cat=' + encodeURIComponent('Tăng đề kháng và Miễn dịch'))}">Tăng đề kháng</a></li>
+            <li class="nav-item"><a class="nav-link ${activeCat === 'Bổ não và Tăng cường trí nhớ' ? 'active' : ''}" href="${pageUrl('sanpham.html?cat=' + encodeURIComponent('Bổ não và Tăng cường trí nhớ'))}">Bổ não</a></li>
+            <li class="nav-item"><a class="nav-link ${activeCat === 'Đẹp da, Tóc và Móng' ? 'active' : ''}" href="${pageUrl('sanpham.html?cat=' + encodeURIComponent('Đẹp da, Tóc và Móng'))}">Đẹp da, Tóc, Móng</a></li>
+            <li class="nav-item"><a class="nav-link ${activeCat === 'Mẹ bầu và Em bé' ? 'active' : ''}" href="${pageUrl('sanpham.html?cat=' + encodeURIComponent('Mẹ bầu và Em bé'))}">Mẹ bầu và Em bé</a></li>
+            <li class="nav-item"><a class="nav-link ${page === 'lienhe.html' ? 'active' : ''}" href="${pageUrl('lienhe.html')}">Liên Hệ</a></li>
         `;
     }
 
@@ -978,14 +1411,14 @@ function upgradeLogosAndFooters() {
     const footerEl = document.querySelector('footer');
     if (footerEl && !document.body.classList.contains('admin-page')) {
         const footerCatLinks = PRODUCT_CATEGORIES.map(c =>
-            `<li class="mb-1"><a href="sanpham.html?cat=${encodeURIComponent(c.name)}">${c.name}</a></li>`
+            `<li class="mb-1"><a href="${pageUrl('sanpham.html?cat=' + encodeURIComponent(c.name))}">${c.name}</a></li>`
         ).join('');
         footerEl.className = 'site-footer-modern pt-5 pb-3';
         footerEl.innerHTML = `
             <div class="container">
                 <div class="row g-4 pb-4 footer-divider">
-                    <div class="col-lg-3 col-md-6">
-                        <a href="index.html" class="logo-text mb-3 d-inline-flex">${getBrandLogoMarkup()}</a>
+                    <div class="col-lg-4 col-md-6">
+                        <a href="${pageUrl('index.html')}" class="logo-text mb-3 d-inline-flex">${getBrandLogoMarkup()}</a>
                         <p class="small footer-desc mb-3">${SITE_BRAND.name} chuyên cung cấp thực phẩm chức năng, vitamin và sản phẩm chăm sóc sức khỏe chính hãng với nguồn gốc minh bạch.</p>
                         <div class="footer-slogan-pill mb-3">${SITE_BRAND.slogan}</div>
                         <ul class="list-unstyled small mb-0 footer-contact-list">
@@ -994,61 +1427,35 @@ function upgradeLogosAndFooters() {
                             <li>Địa chỉ: <span>${SITE_BRAND.address}</span></li>
                         </ul>
                     </div>
-                    <div class="col-lg-3 col-md-6">
+                    <div class="col-lg-4 col-md-6">
                         <h6 class="footer-heading mb-3">DANH MỤC</h6>
                         <ul class="list-unstyled small mb-0 footer-links">
-                            <li class="mb-1"><a href="sanpham.html">Tất cả sản phẩm</a></li>
+                            <li class="mb-1"><a href="${pageUrl('sanpham.html')}">Tất cả sản phẩm</a></li>
                             ${footerCatLinks}
                         </ul>
                     </div>
-                    <div class="col-lg-3 col-md-6">
+                    <div class="col-lg-4 col-md-6">
                         <h6 class="footer-heading mb-3">CHÍNH SÁCH VÀ HỖ TRỢ</h6>
                         <ul class="list-unstyled small mb-0 footer-links">
-                            <li class="mb-2"><a href="gioithieu.html">Về chúng tôi</a></li>
-                            <li class="mb-2"><a href="donhang.html">Đơn hàng của tôi</a></li>
-                            <li class="mb-2"><a href="chinhsach-doitra.html">Chính sách đổi trả</a></li>
-                            <li class="mb-2"><a href="chinhsach-vanchuyen.html">Chính sách vận chuyển</a></li>
-                            <li class="mb-2"><a href="chinhsach-baomat.html">Chính sách bảo mật</a></li>
-                            <li class="mb-2"><a href="chinhsach-thanhtoan.html">Chính sách thanh toán</a></li>
-                            <li><a href="lienhe.html">Liên hệ và Hỗ trợ</a></li>
+                            <li class="mb-2"><a href="${pageUrl('gioithieu.html')}">Về chúng tôi</a></li>
+                            <li class="mb-2"><a href="${pageUrl('donhang.html')}">Đơn hàng của tôi</a></li>
+                            <li class="mb-2"><a href="${pageUrl('chinhsach-doitra.html')}">Chính sách đổi trả</a></li>
+                            <li class="mb-2"><a href="${pageUrl('chinhsach-vanchuyen.html')}">Chính sách vận chuyển</a></li>
+                            <li class="mb-2"><a href="${pageUrl('chinhsach-baomat.html')}">Chính sách bảo mật</a></li>
+                            <li class="mb-2"><a href="${pageUrl('chinhsach-thanhtoan.html')}">Chính sách thanh toán</a></li>
+                            <li><a href="${pageUrl('lienhe.html')}">Liên hệ và Hỗ trợ</a></li>
                         </ul>
-                    </div>
-                    <div class="col-lg-3 col-md-6">
-                        <h6 class="footer-heading mb-3">KẾT NỐI VÀ ƯU ĐÃI</h6>
-                        <p class="small footer-desc mb-2">Nhận thông tin mã giảm giá và kiến thức chăm sóc sức khỏe hàng tuần.</p>
-                        <form class="d-flex gap-2 mb-3" onsubmit="handleFooterSubscribe(event)">
-                            <input type="email" id="footerSubEmail" class="form-control form-control-sm" placeholder="Nhập email của bạn..." required>
-                            <button type="submit" class="btn btn-success btn-sm px-3 text-nowrap">Đăng ký</button>
-                        </form>
-                        <div class="footer-trust-badges">
-                            <span class="trust-chip">Chính hãng 100%</span>
-                            <span class="trust-chip">COD toàn quốc</span>
-                            <span class="trust-chip">Đổi trả 7 ngày</span>
-                        </div>
                     </div>
                 </div>
                 <div class="footer-disclaimer mt-3 mb-3">
                     Lưu ý: Thực phẩm bảo vệ sức khỏe không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh.
                 </div>
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 small footer-bottom">
-                    <span>&copy; 2026 ${SITE_BRAND.name}. Bảo lưu mọi quyền.</span>
-                    <span>Thiết kế cho Đồ án Cơ sở ngành Công nghệ Thông tin</span>
+                <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 pt-2 small footer-bottom">
+                    <span>&copy; 2026 ${SITE_BRAND.name}</span>
                 </div>
             </div>
         `;
     }
-}
-
-function handleFooterSubscribe(e) {
-    e.preventDefault();
-    const input = document.getElementById('footerSubEmail');
-    if (!input) return;
-    if (!isValidEmailStrict(input.value)) {
-        showSiteToast('Vui lòng nhập email hợp lệ.', true);
-        return;
-    }
-    showSiteToast('Đăng ký nhận ưu đãi thành công. Mã giảm giá: SUCKHOE10');
-    input.value = '';
 }
 
 function renderCommonAuthHeader() {
@@ -1065,7 +1472,7 @@ function renderCommonAuthHeader() {
     if (!isLoggedIn) {
         localStorage.setItem('cart_qty', 0);
         authContainer.innerHTML = `
-            <a href="dangnhap.html" class="btn btn-success btn-sm px-3 py-2 fw-semibold rounded-pill d-inline-flex align-items-center gap-2">
+            <a href="${pageUrl('dangnhap.html')}" class="btn btn-success btn-sm px-3 py-2 fw-semibold rounded-pill d-inline-flex align-items-center gap-2">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                 <span>Đăng nhập</span>
             </a>
@@ -1078,20 +1485,20 @@ function renderCommonAuthHeader() {
     const shortName = username.length > 14 ? username.slice(0, 14) + '…' : username;
 
     const adminMenuItem = (userRole === 'admin')
-        ? `<li><a class="dropdown-item account-menu-item account-menu-admin" href="quantri.html">
+        ? `<li><a class="dropdown-item account-menu-item account-menu-admin" href="${pageUrl('quantri.html')}">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
                 <span>Trang Quản trị</span>
            </a></li>`
         : '';
 
     authContainer.innerHTML = `
-        <a href="yeuthich.html" class="header-fav-pill" title="Sản phẩm yêu thích" aria-label="Sản phẩm yêu thích">
+        <a href="${pageUrl('yeuthich.html')}" class="header-fav-pill" title="Sản phẩm yêu thích" aria-label="Sản phẩm yêu thích">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
             <span>Yêu thích</span>
             ${favCount > 0 ? `<span class="header-fav-count">${favCount}</span>` : ''}
         </a>
 
-        <a href="giohang.html" class="header-cart-pill" title="Giỏ hàng">
+        <a href="${pageUrl('giohang.html')}" class="header-cart-pill" title="Giỏ hàng">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
             <span>Giỏ hàng</span>
             <span class="header-cart-count">${savedQty}</span>
@@ -1110,13 +1517,13 @@ function renderCommonAuthHeader() {
                 </li>
                 <li><hr class="dropdown-divider my-1"></li>
                 <li>
-                    <a class="dropdown-item account-menu-item" href="donhang.html">
+                    <a class="dropdown-item account-menu-item" href="${pageUrl('donhang.html')}">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                         <span>Đơn hàng của tôi</span>
                     </a>
                 </li>
                 <li>
-                    <a class="dropdown-item account-menu-item" href="yeuthich.html">
+                    <a class="dropdown-item account-menu-item" href="${pageUrl('yeuthich.html')}">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
                         <span>Sản phẩm yêu thích (${favCount})</span>
                     </a>
@@ -1149,7 +1556,7 @@ function commonLogout() {
     localStorage.removeItem('username');
     localStorage.removeItem('userEmail');
     showSiteToast('Đã đăng xuất tài khoản!');
-    setTimeout(() => { window.location.href = 'index.html'; }, 700);
+    setTimeout(() => { window.location.href = pageUrl('index.html'); }, 700);
 }
 
 function bindCommonHeaderSearch() {
@@ -1174,7 +1581,7 @@ function bindCommonHeaderSearch() {
                 return;
             }
             suggestionsBox.innerHTML = matches.map(p => `
-                <a href="chitiet.html?id=${encodeURIComponent(p.id)}" class="search-suggestion-item">
+                <a href="${pageUrl(`chitiet.html?id=${encodeURIComponent(p.id)}`)}" class="search-suggestion-item">
                     <img src="${p.img}" alt="${p.name}">
                     <div class="flex-grow-1 min-w-0">
                         <div class="fw-semibold small text-truncate">${p.name}</div>
@@ -1195,7 +1602,7 @@ function bindCommonHeaderSearch() {
         searchForm.addEventListener('submit', function(e) {
             e.preventDefault();
             const kw = document.getElementById('headerSearchInput').value.trim();
-            window.location.href = kw ? `sanpham.html?q=${encodeURIComponent(kw)}` : 'sanpham.html';
+            window.location.href = pageUrl(kw ? `sanpham.html?q=${encodeURIComponent(kw)}` : 'sanpham.html');
         });
     }
 }
