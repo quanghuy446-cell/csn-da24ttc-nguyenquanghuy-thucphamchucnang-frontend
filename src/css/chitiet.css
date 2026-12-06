@@ -1,0 +1,11 @@
+.star-picker button {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: #cbd5e1;
+    cursor: pointer;
+    padding: 0 2px;
+}
+.star-picker button.active {
+    color: #f59e0b;
+}

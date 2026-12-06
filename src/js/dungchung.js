@@ -3,9 +3,9 @@
 const SITE_BRAND = {
     name: 'An Tâm Mart',
     slogan: 'Khỏe Từ Gốc, Sống Trọn Từng Ngày',
-    phone: '0914636373',
+    phone: '0914636372',
     email: '110124073@st.tvu.edu.vn',
-    address: '126 Nguyễn Thiện Thành, Phường 5, Thành phố Trà Vinh, Tỉnh Trà Vinh'
+    address: '68 Phạm Ngũ Lão, Phường 1, Thành phố Trà Vinh, Tỉnh Trà Vinh'
 };
 
 function isInHtmlSubdir() {
@@ -1623,9 +1623,121 @@ function initBackToTopButton() {
     }, { passive: true });
 }
 
+/* ==========================================================================
+   CHATBOT HỖ TRỢ ĐƠN GIẢN (GÓC DƯỚI BÊN PHẢI)
+   ========================================================================== */
+function escapeChatHtml(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function generateChatbotReplyHtml(rawInput) {
+    const q = normalizeSearchText(rawInput);
+
+    if (!q || /^(xin chao|chao|hi|hello|alo)$/.test(q)) {
+        return `Xin chào bạn! Mình là trợ lý hỗ trợ của <strong>${SITE_BRAND.name}</strong>. Bạn cần hỏi về mã giảm giá, phí giao hàng, đổi trả hay sản phẩm nào?`;
+    }
+    if (/(voucher|ma giam|giam gia|khuyen mai|freeship)/.test(q)) {
+        return `Các mã giảm giá đang áp dụng:<br>• <strong>SUCKHOE10</strong>: Giảm 10% (tối đa 150K)<br>• <strong>NEWUSER30</strong>: Giảm 30K cho đơn đầu từ 200K<br>• <strong>FREESHIP30</strong>: Miễn phí ship đơn từ 250K<br>• <strong>GIAM50K</strong>: Giảm 50K đơn từ 500K`;
+    }
+    if (/(van chuyen|giao hang|phi ship|ship)/.test(q)) {
+        return `<strong>Phí vận chuyển:</strong> Miễn phí cho đơn từ <strong>500.000đ</strong>. Đơn dưới 500.000đ phí đồng giá <strong>30.000đ</strong> (giao 1–3 ngày).`;
+    }
+    if (/(doi tra|hoan tien|bao hanh|chinh hang)/.test(q)) {
+        return `<strong>Chính sách đổi trả:</strong> Hỗ trợ đổi trả trong <strong>7 ngày</strong> nếu sản phẩm còn nguyên tem hoặc lỗi vận chuyển. Cam kết chính hãng 100%.`;
+    }
+    if (/(thanh toan|chuyen khoan|vietqr|cod)/.test(q)) {
+        return `Cửa hàng hỗ trợ 2 hình thức: <strong>Thanh toán khi nhận hàng (COD)</strong> và <strong>Chuyển khoản ngân hàng VietQR</strong> (tự động xác nhận).`;
+    }
+    if (/(lien he|hotline|so dien thoai|dia chi|tu van)/.test(q)) {
+        return `Bạn có thể liên hệ trực tiếp qua:<br>• Hotline: <a href="tel:${SITE_BRAND.phone}" class="fw-bold text-success">${SITE_BRAND.phone}</a><br>• Địa chỉ: ${SITE_BRAND.address}`;
+    }
+
+    return `Cảm ơn bạn đã nhắn tin! Bạn có thể xem nhanh sản phẩm liên quan tại <a href="${pageUrl('sanpham.html?q=' + encodeURIComponent(rawInput))}" class="fw-semibold text-success">Danh mục sản phẩm &rsaquo;</a> hoặc gọi hotline <a href="tel:${SITE_BRAND.phone}" class="fw-bold text-success">${SITE_BRAND.phone}</a> để được tư vấn trực tiếp.`;
+}
+
+function appendChatMessage(role, htmlContent) {
+    const box = document.getElementById('atmChatMessages');
+    if (!box) return;
+    const div = document.createElement('div');
+    div.className = `atm-chat-msg ${role}`;
+    div.innerHTML = htmlContent;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+}
+
+function sendChatbotMessage(presetText) {
+    const input = document.getElementById('atmChatInput');
+    const text = (typeof presetText === 'string' ? presetText : (input ? input.value : '')).trim();
+    if (!text) return;
+    if (input && typeof presetText !== 'string') input.value = '';
+    appendChatMessage('user', escapeChatHtml(text));
+    setTimeout(() => {
+        appendChatMessage('bot', generateChatbotReplyHtml(text));
+    }, 220);
+}
+
+function toggleAnTamChatbot(forceState) {
+    const win = document.getElementById('atmChatWindow');
+    if (!win) return;
+    const willOpen = typeof forceState === 'boolean' ? forceState : !win.classList.contains('open');
+    win.classList.toggle('open', willOpen);
+    if (willOpen) {
+        const inp = document.getElementById('atmChatInput');
+        if (inp) setTimeout(() => inp.focus(), 100);
+    }
+}
+
+function initFloatingChatbot() {
+    const page = (window.location.pathname.split('/').pop() || '').toLowerCase();
+    if (document.body.classList.contains('admin-page') || page === 'dangnhap.html' || document.getElementById('atmChatFab')) return;
+
+    const fab = document.createElement('button');
+    fab.id = 'atmChatFab';
+    fab.type = 'button';
+    fab.className = 'atm-chat-fab';
+    fab.setAttribute('aria-label', 'Mở khung chat hỗ trợ');
+    fab.onclick = () => toggleAnTamChatbot();
+    fab.innerHTML = `
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Hỗ trợ</span>
+    `;
+
+    const win = document.createElement('div');
+    win.id = 'atmChatWindow';
+    win.className = 'atm-chat-window';
+    win.innerHTML = `
+        <div class="atm-chat-header">
+            <div>
+                <div class="fw-bold" style="font-size: 0.88rem;">Hỗ Trợ An Tâm Mart</div>
+                <div class="opacity-75" style="font-size: 11px;">Trực tuyến · Phản hồi tự động</div>
+            </div>
+            <button type="button" class="btn-close btn-close-white m-0" style="font-size: 0.72rem;" onclick="toggleAnTamChatbot(false)" aria-label="Đóng chat"></button>
+        </div>
+        <div id="atmChatMessages" class="atm-chat-messages"></div>
+        <div class="atm-chat-chips">
+            <button type="button" class="atm-chat-chip" onclick="sendChatbotMessage('Mã giảm giá')">Mã giảm giá</button>
+            <button type="button" class="atm-chat-chip" onclick="sendChatbotMessage('Phí giao hàng')">Phí giao hàng</button>
+            <button type="button" class="atm-chat-chip" onclick="sendChatbotMessage('Chính sách đổi trả')">Đổi trả</button>
+            <button type="button" class="atm-chat-chip" onclick="sendChatbotMessage('Liên hệ tư vấn')">Liên hệ</button>
+        </div>
+        <form class="atm-chat-input-bar" onsubmit="event.preventDefault(); sendChatbotMessage();">
+            <input type="text" id="atmChatInput" placeholder="Nhập câu hỏi của bạn..." autocomplete="off">
+            <button type="submit" class="atm-chat-send-btn" aria-label="Gửi">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+        </form>
+    `;
+
+    document.body.appendChild(fab);
+    document.body.appendChild(win);
+
+    appendChatMessage('bot', `Xin chào! Bạn cần <strong>${SITE_BRAND.name}</strong> hỗ trợ thông tin gì ạ? Chọn nhanh câu hỏi bên dưới hoặc nhập tin nhắn nhé.`);
+}
+
 document.addEventListener('DOMContentLoaded', function() {
     upgradeLogosAndFooters();
     renderCommonAuthHeader();
     bindCommonHeaderSearch();
     initBackToTopButton();
+    initFloatingChatbot();
 });

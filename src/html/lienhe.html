@@ -61,7 +61,7 @@
             <div class="col-md-3 col-sm-6">
                 <div class="bg-white p-3 rounded border h-100">
                     <div class="small text-uppercase fw-bold text-success mb-1">Hotline tư vấn</div>
-                    <a href="tel:0914636373" class="fs-5 fw-bold text-dark text-decoration-none d-block mb-1">0914 636 373</a>
+                    <a href="tel:0914636372" class="fs-5 fw-bold text-dark text-decoration-none d-block mb-1">0914 636 372</a>
                     <div class="small text-muted">Hỗ trợ nhanh qua điện thoại và Zalo</div>
                 </div>
             </div>
@@ -75,7 +75,7 @@
             <div class="col-md-3 col-sm-6">
                 <div class="bg-white p-3 rounded border h-100">
                     <div class="small text-uppercase fw-bold text-success mb-1">Địa chỉ cửa hàng</div>
-                    <div class="fw-semibold text-dark small mb-1">126 Nguyễn Thiện Thành, Phường 5, TP. Trà Vinh</div>
+                    <div class="fw-semibold text-dark small mb-1">68 Phạm Ngũ Lão, Phường 1, TP. Trà Vinh</div>
                     <div class="small text-muted">Hỗ trợ nhận hàng trực tiếp tại quầy</div>
                 </div>
             </div>
@@ -132,13 +132,13 @@
             <div class="col-lg-6">
                 <div class="bg-white p-4 rounded border mb-4">
                     <h5 class="fw-bold text-success mb-2">Vị Trí Cửa Hàng Chính</h5>
-                    <p class="small text-muted mb-3">126 Nguyễn Thiện Thành, Phường 5, Thành phố Trà Vinh, Tỉnh Trà Vinh (có bãi đỗ xe miễn phí và khu vực tư vấn riêng).</p>
+                    <p class="small text-muted mb-3">68 Phạm Ngũ Lão, Phường 1, Thành phố Trà Vinh, Tỉnh Trà Vinh (có bãi đỗ xe miễn phí và khu vực tư vấn riêng).</p>
                     <div class="p-3 rounded-3 border bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <div class="small">
                             <div class="fw-bold text-dark">Showroom An Tâm Mart</div>
                             <div class="text-muted">Mở cửa từ 08:00 đến 21:00 hàng ngày</div>
                         </div>
-                        <a href="https://maps.google.com/?q=126+Nguyen+Thien+Thanh+Tra+Vinh" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm fw-semibold">Mở chỉ đường trên Google Maps</a>
+                        <a href="https://maps.google.com/?q=68+Pham+Ngu+Lao+Phuong+1+Tra+Vinh" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm fw-semibold">Mở chỉ đường trên Google Maps</a>
                     </div>
                 </div>
 
@@ -192,46 +192,6 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../js/dulieu-sanpham.js"></script>
     <script src="../js/dungchung.js"></script>
-    <script>
-        function submitContactForm(e) {
-            e.preventDefault();
-            const errBox = document.getElementById('contactError');
-            errBox.classList.add('d-none');
-
-            const name = document.getElementById('contactName').value.trim();
-            const phone = document.getElementById('contactPhone').value.trim();
-            const email = document.getElementById('contactEmail').value.trim();
-            const topic = document.getElementById('contactTopic').value;
-            const message = document.getElementById('contactMessage').value.trim();
-
-            if (name.length < 2) {
-                errBox.textContent = 'Vui lòng nhập họ và tên hợp lệ!';
-                errBox.classList.remove('d-none');
-                return;
-            }
-            if (!isValidVietnamPhone10(phone)) {
-                errBox.textContent = 'Vui lòng nhập đủ 10 số.';
-                errBox.classList.remove('d-none');
-                return;
-            }
-            if (!isValidEmailStrict(email)) {
-                errBox.textContent = 'Vui lòng nhập email hợp lệ.';
-                errBox.classList.remove('d-none');
-                return;
-            }
-            if (message.length < 10) {
-                errBox.textContent = 'Vui lòng nhập nội dung chi tiết (tối thiểu 10 ký tự)!';
-                errBox.classList.remove('d-none');
-                return;
-            }
-
-            const requests = JSON.parse(localStorage.getItem('contactRequests')) || [];
-            requests.push({ name, phone, email, topic, message, createdAt: new Date().toLocaleString('vi-VN') });
-            localStorage.setItem('contactRequests', JSON.stringify(requests));
-
-            showSiteToast('Đã gửi yêu cầu liên hệ thành công! Chúng tôi sẽ phản hồi sớm nhất.');
-            e.target.reset();
-        }
-    </script>
+    <script src="../js/lienhe.js"></script>
 </body>
 </html>
