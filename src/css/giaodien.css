@@ -2385,3 +2385,53 @@ footer.site-footer-modern .footer-bottom {
     flex-shrink: 0;
 }
 
+/* Voice Search Button inside Header Search Bar */
+.voice-input-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-right: 8px;
+}
+
+.voice-input-wrap .form-control {
+    width: 100%;
+    margin-right: 0 !important;
+    padding-right: 40px;
+}
+
+.voice-search-btn {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: #475569;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease;
+    z-index: 4;
+}
+
+.voice-search-btn:hover {
+    background: rgba(15, 76, 58, 0.1);
+    color: var(--primary-color);
+}
+
+.voice-search-btn.is-listening {
+    background: #dc2626;
+    color: #ffffff;
+    animation: voicePulseRing 1.2s infinite;
+}
+
+@keyframes voicePulseRing {
+    0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+    70% { box-shadow: 0 0 0 9px rgba(220, 38, 38, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+}
+

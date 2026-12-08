@@ -191,7 +191,7 @@ btnBuyNow.addEventListener('click', () => {
     }
 });
 
-// ĐÁNH GIÁ SẢN PHẨM - CHỈ NGƯỜI ĐÃ MUA MỚI ĐƯỢC ĐÁNH GIÁ
+// ĐÁNH GIÁ SẢN PHẨM - CHỈ NGƯỜI ĐÃ NHẬN HÀNG THÀNH CÔNG MỚI ĐƯỢC ĐÁNH GIÁ
 function selectReviewStar(star) {
     selectedReviewRating = star;
     document.querySelectorAll('#starPicker button').forEach(btn => {
@@ -207,7 +207,7 @@ function renderReviewFormAccess() {
     if (!isLoggedIn) {
         wrapper.innerHTML = `
             <h6 class="fw-bold text-dark mb-2">Viết đánh giá của bạn</h6>
-            <p class="small text-muted mb-3">Vui lòng đăng nhập và mua sản phẩm này để có thể viết đánh giá.</p>
+            <p class="small text-muted mb-3">Vui lòng đăng nhập và nhận hàng thành công để có thể viết đánh giá.</p>
             <a href="dangnhap.html" class="btn btn-outline-success btn-sm fw-semibold w-100">Đăng nhập ngay</a>
         `;
         return;
@@ -216,7 +216,7 @@ function renderReviewFormAccess() {
     if (!canReview) {
         wrapper.innerHTML = `
             <h6 class="fw-bold text-dark mb-2">Viết đánh giá của bạn</h6>
-            <p class="small text-muted mb-0">Chỉ khách hàng đã mua sản phẩm này mới có thể viết đánh giá.</p>
+            <p class="small text-muted mb-0">Chỉ khách hàng đã mua và nhận hàng thành công (đơn Hoàn tất) mới có thể viết đánh giá.</p>
         `;
         return;
     }
@@ -277,6 +277,12 @@ function renderReviews() {
             </div>
             <div class="mb-1">${renderStarsHtml(r.rating)}</div>
             <p class="small text-secondary mb-0">${r.comment}</p>
+            ${r.shopReply ? `
+                <div class="mt-2 p-2 px-3 rounded-3 bg-white border-start border-3 border-success small">
+                    <div class="fw-bold text-success mb-1" style="font-size: 12px;">Phản hồi từ An Tâm Mart ${r.shopReplyAt ? `<span class="fw-normal text-muted ms-1">(${r.shopReplyAt})</span>` : ''}</div>
+                    <div class="text-dark">${r.shopReply}</div>
+                </div>
+            ` : ''}
         </div>
     `).join('');
 }
@@ -284,7 +290,7 @@ function renderReviews() {
 function submitProductReview(e) {
     e.preventDefault();
     if (!hasCurrentUserPurchasedProduct(prodId, prodName)) {
-        showSiteToast('Chỉ khách hàng đã mua sản phẩm này mới có thể viết đánh giá.', true);
+        showSiteToast('Chỉ khách hàng đã mua và nhận hàng thành công mới có thể viết đánh giá.', true);
         return;
     }
     const comment = document.getElementById('reviewComment').value.trim();

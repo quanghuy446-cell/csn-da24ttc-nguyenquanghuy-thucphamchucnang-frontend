@@ -1097,9 +1097,10 @@ function hasCurrentUserPurchasedProduct(prodId, prodName) {
     const userEmail = getCurrentUserEmail();
     if (!userEmail) return false;
     const orders = JSON.parse(localStorage.getItem('ordersList')) || [];
+    const deliveredStatuses = ['Hoàn tất', 'Đã giao', 'Đã giao hàng'];
     return orders.some((ord) => {
-        const ordStatus = ord.orderStatus || ord.status || '';
-        if (ordStatus === 'Đã hủy' || ordStatus === 'Đã trả hàng') return false;
+        const ordStatus = ord.orderStatus || (ord.status === 'Đã thanh toán' ? 'Hoàn tất' : (ord.status || ''));
+        if (!deliveredStatuses.includes(ordStatus)) return false;
         const ordOwner = (ord.userEmail || ord.email || '').trim().toLowerCase();
         if (ordOwner !== userEmail) return false;
         if (Array.isArray(ord.items)) {
@@ -1559,10 +1560,120 @@ function commonLogout() {
     setTimeout(() => { window.location.href = pageUrl('index.html'); }, 700);
 }
 
+function initHeaderVoiceSearch(searchInput, searchForm) {
+    if (!searchInput || !searchForm || document.getElementById('voiceSearchBtn')) return;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'voice-input-wrap';
+    searchInput.parentNode.insertBefore(wrap, searchInput);
+    wrap.appendChild(searchInput);
+
+    const micBtn = document.createElement('button');
+    micBtn.type = 'button';
+    micBtn.id = 'voiceSearchBtn';
+    micBtn.className = 'voice-search-btn';
+    micBtn.title = 'Tìm kiếm bằng giọng nói (Tiếng Việt)';
+    micBtn.setAttribute('aria-label', 'Tìm kiếm bằng giọng nói');
+    micBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>`;
+    wrap.appendChild(micBtn);
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isListening = false;
+    const origPlaceholder = searchInput.getAttribute('placeholder') || 'Tìm tên sản phẩm, vitamin...';
+
+    const stopListeningUi = () => {
+        isListening = false;
+        micBtn.classList.remove('is-listening');
+        micBtn.title = 'Tìm kiếm bằng giọng nói (Tiếng Việt)';
+        searchInput.setAttribute('placeholder', origPlaceholder);
+    };
+
+    micBtn.addEventListener('click', () => {
+        if (!SpeechRecognition) {
+            showSiteToast('Trình duyệt hiện tại chưa hỗ trợ tìm kiếm bằng giọng nói (hãy dùng Chrome hoặc Edge).', true);
+            return;
+        }
+        if (isListening && recognition) {
+            recognition.stop();
+            return;
+        }
+        recognition = new SpeechRecognition();
+        recognition.lang = 'vi-VN';
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 1;
+        recognition.continuous = false;
+
+        let finalTranscript = '';
+
+        recognition.onstart = () => {
+            isListening = true;
+            micBtn.classList.add('is-listening');
+            micBtn.title = 'Đang nghe... Nhấn để dừng';
+            searchInput.setAttribute('placeholder', 'Đang nghe... hãy nói tên sản phẩm');
+            searchInput.focus();
+            showSiteToast('Đang nghe giọng nói của bạn...');
+        };
+
+        recognition.onresult = (event) => {
+            let interim = '';
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                const text = event.results[i][0].transcript;
+                if (event.results[i].isFinal) {
+                    finalTranscript += text;
+                } else {
+                    interim += text;
+                }
+            }
+            const cleanText = (finalTranscript || interim).trim().replace(/[.?!,]+$/g, '');
+            if (cleanText) {
+                searchInput.value = cleanText;
+                searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        };
+
+        recognition.onerror = (event) => {
+            stopListeningUi();
+            if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+                showSiteToast('Vui lòng cấp quyền micro cho trình duyệt để tìm kiếm bằng giọng nói.', true);
+            } else if (event.error === 'no-speech') {
+                showSiteToast('Không nghe thấy giọng nói, bạn thử nói lại nhé.', true);
+            } else if (event.error !== 'aborted') {
+                showSiteToast('Không thể nhận diện giọng nói lúc này, vui lòng thử lại.', true);
+            }
+        };
+
+        recognition.onend = () => {
+            const spoken = (finalTranscript || searchInput.value || '').trim().replace(/[.?!,]+$/g, '');
+            stopListeningUi();
+            if (spoken) {
+                searchInput.value = spoken;
+                searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+                setTimeout(() => {
+                    if (typeof searchForm.requestSubmit === 'function') {
+                        searchForm.requestSubmit();
+                    } else {
+                        searchForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+                    }
+                }, 350);
+            }
+        };
+
+        try {
+            recognition.start();
+        } catch (_) {
+            stopListeningUi();
+        }
+    });
+}
+
 function bindCommonHeaderSearch() {
     const searchInput = document.getElementById('headerSearchInput');
     const suggestionsBox = document.getElementById('searchSuggestions');
     const searchForm = document.getElementById('headerSearchForm');
+    if (searchInput && searchForm) {
+        initHeaderVoiceSearch(searchInput, searchForm);
+    }
     if (searchInput && suggestionsBox) {
         const renderSuggestions = () => {
             const kw = normalizeSearchText(searchInput.value);
