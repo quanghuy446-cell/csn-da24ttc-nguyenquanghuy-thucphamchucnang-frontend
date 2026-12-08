@@ -1648,14 +1648,8 @@ function initHeaderVoiceSearch(searchInput, searchForm) {
             stopListeningUi();
             if (spoken) {
                 searchInput.value = spoken;
+                searchInput.focus();
                 searchInput.dispatchEvent(new Event('input', { bubbles: true }));
-                setTimeout(() => {
-                    if (typeof searchForm.requestSubmit === 'function') {
-                        searchForm.requestSubmit();
-                    } else {
-                        searchForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-                    }
-                }, 350);
             }
         };
 
