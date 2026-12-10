@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><style>
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+body{margin:0;background:#fff;padding:24px 28px;width:1200px;height:660px;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;height:100%;}
+.frame{border:2px solid #0f4c3a;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;background:#f8faf9;}
+.bar{background:#0f4c3a;color:#fff;padding:10px 16px;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center;}
+.dots{display:flex;gap:6px;}.dots span{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.45);}
+.body{padding:14px;display:flex;flex-direction:column;gap:10px;flex:1;}
+.blk{background:#fff;border:1.5px dashed #94a3b8;border-radius:8px;padding:10px 12px;text-align:center;font-size:12px;color:#1e293b;font-weight:600;}
+.blk.accent{background:#e8f5ef;border-color:#0f4c3a;color:#0f4c3a;}
+.blk.dark{background:#0f4c3a;border-style:solid;border-color:#0f4c3a;color:#fff;text-align:left;}
+.ck-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:10px;flex:1;}
+.ad-grid{display:grid;grid-template-columns:150px 1fr;gap:10px;flex:1;}
+.stack{display:flex;flex-direction:column;gap:8px;}
+.sub{font-size:11px;font-weight:400;color:#64748b;margin-top:3px;}
+.dark .sub{color:rgba(255,255,255,0.82);line-height:1.75;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+</style></head><body>
+<div class="grid">
+  <div class="frame">
+    <div class="bar"><span>A. Khung bố cục Trang thanh toán (thanhtoan.html)</span><div class="dots"><span></span><span></span><span></span></div></div>
+    <div class="body">
+      <div class="blk accent">Thanh đầu trang cố định &amp; Tiêu đề bước Thanh toán đơn hàng</div>
+      <div class="ck-grid">
+        <div class="stack">
+          <div class="blk" style="text-align:left;flex:1;">Cột trái (7/12): Thông tin giao hàng<div class="sub">• Họ tên, Số điện thoại 10 số, Email<br>• Địa chỉ đường + Bộ chọn Tỉnh/TP, Phường/Xã (Provinces API v2)<br>• Ghi chú giao hàng</div></div>
+          <div class="blk accent" style="text-align:left;">Phương thức thanh toán<div class="sub">• Thanh toán khi nhận hàng (COD)<br>• Chuyển khoản VietQR qua payOS (mở hộp thoại 2 cột kèm đồng hồ 15 phút)</div></div>
+        </div>
+        <div class="stack">
+          <div class="blk" style="text-align:left;flex:1;">Cột phải (5/12): Tóm tắt đơn hàng<div class="sub">• Danh sách sản phẩm &amp; số lượng<br>• Thanh chọn mã giảm giá<br>• Tạm tính, Phí vận chuyển (miễn phí từ 500.000đ)<br>• Tổng thanh toán</div></div>
+          <div class="blk dark" style="text-align:center;">Nút Xác nhận đặt hàng</div>
+        </div>
+      </div>
+      <div class="blk">Chân trang dùng chung</div>
+    </div>
+  </div>
+  <div class="frame">
+    <div class="bar"><span>B. Khung bố cục Trang quản trị (quantri.html)</span><div class="dots"><span></span><span></span><span></span></div></div>
+    <div class="body">
+      <div class="ad-grid">
+        <div class="blk dark">
+          <div>Thanh bên (7 mục)</div>
+          <div class="sub">1. Bảng Điều Khiển<br>2. Quản Lý Kho Hàng<br>3. Đơn Hàng &amp; Doanh Thu<br>4. Thêm Sản Phẩm Mới<br>5. Khách Hàng Đăng Ký<br>6. Đánh Giá Sản Phẩm<br>7. Liên Hệ &amp; Tư Vấn</div>
+        </div>
+        <div class="stack">
+          <div class="blk accent">Thanh trên quản trị (Tiêu đề mục · Tài khoản Admin · Đăng xuất)</div>
+          <div class="blk">5 Thẻ chỉ số KPI (Doanh thu 30 ngày · Đơn hàng · Chờ xác nhận · SP · Người dùng)</div>
+          <div class="blk accent">Biểu đồ Doanh thu theo Ngày / Tuần / Quý / Năm + So sánh kỳ trước</div>
+          <div class="row2">
+            <div class="blk">Cảnh báo Hết hàng &amp; Sắp hết hàng</div>
+            <div class="blk">Biểu đồ vòng Trạng thái đơn &amp; Top bán chạy</div>
+          </div>
+          <div class="blk" style="margin-top:auto;">Top 10 tồn kho nhiều nhất &amp; Bảng đơn hàng gần đây</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body></html>

@@ -1,0 +1,19 @@
+[
+  {"path": "_diag/diag_3_1.html", "name": "hinh_3_1.png", "width": 1200, "height": 640, "waitMs": 500},
+  {"path": "_diag/diag_3_2.html", "name": "hinh_3_2.png", "width": 1200, "height": 660, "waitMs": 500},
+  {"path": "_diag/diag_3_3.html", "name": "hinh_3_3.png", "width": 1200, "height": 660, "waitMs": 500},
+  {"path": "index.html", "name": "hinh_4_1.png", "width": 1440, "height": 900, "waitMs": 1500, "action": "home_chat"},
+  {"path": "index.html", "name": "hinh_4_2.png", "width": 1440, "height": 860, "waitMs": 1200, "action": "scroll_planner"},
+  {"path": "src/html/sanpham.html", "name": "hinh_4_3.png", "width": 1440, "height": 900, "waitMs": 1500},
+  {"path": "src/html/chitiet.html?id=SP01", "name": "hinh_4_4.png", "width": 1440, "height": 960, "waitMs": 1500},
+  {"path": "src/html/giohang.html", "name": "hinh_4_5.png", "width": 1440, "height": 860, "waitMs": 1400},
+  {"path": "src/html/thanhtoan.html", "name": "hinh_4_6.png", "width": 1440, "height": 900, "waitMs": 1800, "action": "open_qr"},
+  {"path": "src/html/donhang.html", "name": "hinh_4_7.png", "width": 1440, "height": 860, "waitMs": 1400},
+  {"path": "src/html/dangnhap.html?mode=register", "name": "hinh_4_8.png", "width": 1280, "height": 940, "waitMs": 1400, "action": "logout"},
+  {"path": "src/html/yeuthich.html", "name": "hinh_4_9.png", "width": 1440, "height": 860, "waitMs": 1400, "action": "relogin_customer"},
+  {"path": "src/html/quantri.html#dashboard", "name": "hinh_4_10.png", "width": 1440, "height": 1020, "waitMs": 2200, "action": "admin_dashboard"},
+  {"path": "src/html/quantri.html#products", "name": "hinh_4_11.png", "width": 1440, "height": 920, "waitMs": 1500, "action": "admin_products"},
+  {"path": "src/html/quantri.html#orders", "name": "hinh_4_12.png", "width": 1440, "height": 900, "waitMs": 1500, "action": "admin_orders"},
+  {"path": "index.html", "name": "hinh_4_13_home.png", "width": 390, "height": 844, "waitMs": 1400, "action": "relogin_customer"},
+  {"path": "src/html/chitiet.html?id=SP01", "name": "hinh_4_13_detail.png", "width": 390, "height": 844, "waitMs": 1400}
+]

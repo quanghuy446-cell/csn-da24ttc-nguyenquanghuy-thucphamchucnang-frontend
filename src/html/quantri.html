@@ -6,8 +6,8 @@
     <title>Hệ Thống Quản Trị - An Tâm Mart</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="../css/giaodien.css?v=20261208">
-    <link rel="stylesheet" href="../css/quantri.css?v=20261208">
+    <link rel="stylesheet" href="../css/giaodien.css?v=20261211q">
+    <link rel="stylesheet" href="../css/quantri.css?v=20261211r">
 </head>
 <body class="admin-page">
 
@@ -103,16 +103,16 @@
 
     <main class="admin-content">
 
-        <!-- 1. TỔNG QUAN KÈM BIỂU ĐỒ & VẬN HÀNH -->
+        <!-- 1. TỔNG QUAN PHÂN TÍCH CHUYÊN SÂU -->
         <div id="sec-dashboard" class="admin-sec">
             <div class="admin-page-head">
                 <div>
-                    <h4>Thống Kê Tổng Quan Hệ Thống</h4>
+                    <h4>Tổng Quan Hệ Thống</h4>
                     <div class="small text-muted mt-1" id="dashDateLabel">Cập nhật dữ liệu thời gian thực từ kho hàng &amp; đơn hàng</div>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
-                    <button type="button" class="btn btn-outline-success btn-sm fw-semibold rounded-pill px-3" onclick="showSection('orders'); setAdminOrderFilter('Chờ xác nhận', document.querySelector('#adminOrderTabs button[data-order-filter=&quot;Chờ xác nhận&quot;]'))">
-                        <i class="bi bi-clock-history me-1"></i> Duyệt đơn chờ
+                    <button type="button" class="btn btn-outline-success btn-sm fw-semibold rounded-pill px-3" onclick="seedDemoOrdersForDashboard()" title="Tạo đơn hàng mẫu trải đều 60 ngày gần nhất để xem đầy đủ biểu đồ">
+                        <i class="bi bi-bar-chart-line me-1"></i> Nạp dữ liệu mẫu
                     </button>
                     <button type="button" class="btn btn-outline-secondary btn-sm fw-semibold rounded-pill px-3" onclick="exportAdminOverviewCsv()">
                         <i class="bi bi-download me-1"></i> Xuất CSV
@@ -123,200 +123,333 @@
                 </div>
             </div>
 
-            <!-- DANH SÁCH VIỆC CẦN LÀM NGAY (KIỂU SHOPEE SELLER / SAPO) -->
-            <div class="todo-strip-card">
-                <div class="mb-3">
-                    <h6 class="admin-panel-title">Danh Sách Cần Làm Ngay</h6>
-                    <div class="admin-panel-sub">Nhấn trực tiếp vào từng mục để chuyển nhanh sang trang xử lý</div>
+            <!-- HÀNG 1: 3 THẺ KPI CHÍNH (DOANH THU 30 NGÀY, ĐƠN HÀNG 30 NGÀY, CHỜ XÁC NHẬN) -->
+            <div class="row g-3 mb-3">
+                <div class="col-xl-5 col-lg-6">
+                    <div class="dash-kpi-card is-revenue">
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+                            <div class="min-w-0">
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <span class="dash-kpi-icon bg-success-subtle text-success"><i class="bi bi-bar-chart-fill"></i></span>
+                                    <span class="small fw-bold text-dark">Doanh thu</span>
+                                    <span class="dash-kpi-pill">30 ngày qua</span>
+                                </div>
+                                <div class="dash-kpi-big text-success" id="dashRev30d">0<u>đ</u></div>
+                                <div class="small text-muted mt-1">Tổng từ trước tới nay: <strong class="text-dark" id="dashRevAll">0đ</strong></div>
+                                <div class="text-muted" style="font-size: 12px;">Từ <strong id="dashDoneOrdersAll">0</strong> đơn hoàn tất</div>
+                            </div>
+                            <div class="text-end d-none d-sm-block">
+                                <div class="dash-sparkline-box"><canvas id="sparklineRevenue"></canvas></div>
+                                <div class="text-muted mt-1" style="font-size: 11px;">14 ngày gần nhất</div>
+                            </div>
+                        </div>
+                        <div class="small fw-semibold mt-3 pt-2 border-top border-success-subtle" id="dashRevGrowth">— Chưa có dữ liệu kỳ trước</div>
+                    </div>
                 </div>
-                <div class="todo-strip-grid">
-                    <button type="button" class="todo-item-btn" onclick="jumpToOrderStatus('Chờ xác nhận')">
-                        <div class="todo-item-num text-warning" id="todoPendingCount">0</div>
-                        <div class="todo-item-label">Đơn chờ xác nhận</div>
-                    </button>
-                    <button type="button" class="todo-item-btn" onclick="jumpToOrderStatus('Đang chuẩn bị')">
-                        <div class="todo-item-num text-info" id="todoPackingCount">0</div>
-                        <div class="todo-item-label">Chờ bàn giao vận chuyển</div>
-                    </button>
-                    <button type="button" class="todo-item-btn" onclick="jumpToLowStock()">
-                        <div class="todo-item-num text-danger" id="todoLowStockCount">0</div>
-                        <div class="todo-item-label">Sản phẩm sắp hết / hết hàng</div>
-                    </button>
-                    <button type="button" class="todo-item-btn" onclick="showSection('contacts')">
-                        <div class="todo-item-num text-success" id="todoUnreadContactsCount">0</div>
-                        <div class="todo-item-label">Liên hệ chờ phản hồi</div>
-                    </button>
+
+                <div class="col-xl-4 col-lg-6">
+                    <div class="dash-kpi-card">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="dash-kpi-icon bg-primary-subtle text-primary"><i class="bi bi-receipt"></i></span>
+                                <span class="small fw-bold text-dark">Đơn hàng</span>
+                                <span class="dash-kpi-pill">30 ngày qua</span>
+                            </div>
+                            <div class="dash-kpi-big" id="dashOrders30d">0</div>
+                            <div class="small text-muted mt-1">Tổng từ trước tới nay: <strong class="text-dark" id="dashOrdersAll">0</strong></div>
+                            <div class="text-muted" style="font-size: 12px;"><span id="dashCancelledAll">0</span> đơn đã hủy / trả hàng</div>
+                        </div>
+                        <div class="mt-2 pt-2 border-top">
+                            <div class="small fw-semibold" id="dashOrdersGrowth">— Chưa có dữ liệu kỳ trước</div>
+                            <div class="dash-sparkline-wide"><canvas id="sparklineOrders"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-lg-12">
+                    <div class="dash-kpi-card is-pending" onclick="jumpToOrderStatus('Chờ xác nhận')">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="dash-kpi-icon bg-warning-subtle text-warning"><i class="bi bi-clock-history"></i></span>
+                                <span class="small fw-bold text-dark">Chờ xác nhận</span>
+                            </div>
+                            <div class="dash-kpi-big text-dark" id="dashPendingCount">0</div>
+                            <div class="small text-muted mt-1" id="dashPendingSub">0đ chưa duyệt thanh toán</div>
+                        </div>
+                        <div class="small fw-bold text-warning-emphasis mt-3 pt-2 border-top border-warning-subtle" id="dashPendingStatusText">
+                            <i class="bi bi-circle-fill me-1" style="font-size: 8px;"></i> Không có đơn tồn đọng
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <!-- HÀNG 4 THẺ KPI CHI TIẾT -->
+            <!-- HÀNG 2: 2 THẺ RỘNG SẢN PHẨM & NGƯỜI DÙNG -->
             <div class="row g-3 mb-4">
-                <div class="col-xl-3 col-md-6">
-                    <div class="stat-card kpi-revenue h-100">
-                        <div class="d-flex justify-content-between align-items-start gap-2">
-                            <span class="stat-card-label">Doanh Thu Đã Thu</span>
-                            <span class="stat-card-icon bg-success-subtle text-success"><i class="bi bi-cash-stack"></i></span>
-                        </div>
-                        <div class="stat-card-value text-success" id="statRevenue">0 <u>đ</u></div>
-                        <div class="stat-card-foot">Giá trị đơn TB (AOV): <strong class="text-dark" id="statAov">0đ</strong></div>
-                    </div>
-                </div>
-                <div class="col-xl-3 col-md-6">
-                    <div class="stat-card kpi-pending h-100">
-                        <div class="d-flex justify-content-between align-items-start gap-2">
-                            <span class="stat-card-label">Đơn Chờ Xác Nhận</span>
-                            <span class="stat-card-icon bg-warning-subtle text-warning"><i class="bi bi-receipt-cutoff"></i></span>
-                        </div>
-                        <div class="stat-card-value text-warning" id="statPendingOrders">0</div>
-                        <div class="stat-card-foot">Tổng <strong class="text-dark" id="statTotalOrders">0</strong> đơn · Hoàn tất <strong class="text-success" id="statDoneOrders">0</strong> (<span id="statCompleteRate">0%</span>)</div>
-                    </div>
-                </div>
-                <div class="col-xl-3 col-md-6">
-                    <div class="stat-card kpi-stock h-100">
-                        <div class="d-flex justify-content-between align-items-start gap-2">
-                            <span class="stat-card-label">Tổng Tồn Kho</span>
-                            <span class="stat-card-icon bg-primary-subtle text-primary"><i class="bi bi-box-seam"></i></span>
-                        </div>
-                        <div class="stat-card-value text-primary" id="statTotalStock">0</div>
-                        <div class="stat-card-foot"><strong class="text-dark" id="statTotalProducts">0</strong> mặt hàng · <strong class="text-danger" id="statLowStockCount">0</strong> sắp hết/hết</div>
-                    </div>
-                </div>
-                <div class="col-xl-3 col-md-6">
-                    <div class="stat-card kpi-sold h-100">
-                        <div class="d-flex justify-content-between align-items-start gap-2">
-                            <span class="stat-card-label">Tổng Đã Bán</span>
-                            <span class="stat-card-icon bg-danger-subtle text-danger"><i class="bi bi-bag-check"></i></span>
-                        </div>
-                        <div class="stat-card-value text-danger" id="statTotalSoldCount">0</div>
-                        <div class="stat-card-foot"><strong class="text-dark" id="statTotalUsers">0</strong> khách ĐK · <strong class="text-warning" id="statUnreadContacts">0</strong> liên hệ mới</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- HÀNG BIỂU ĐỒ THỐNG KÊ -->
-            <div class="row g-4 mb-4">
-                <div class="col-lg-6">
-                    <div class="chart-card">
-                        <div class="mb-3">
-                            <h6 class="admin-panel-title">Top 6 Sản Phẩm Bán Chạy Nhất</h6>
-                            <div class="admin-panel-sub">So sánh số lượng đã bán và tồn kho hiện tại</div>
-                        </div>
-                        <div style="height: 290px; position: relative;">
-                            <canvas id="inventorySalesChart"></canvas>
+                <div class="col-md-6">
+                    <div class="dash-kpi-card is-clickable" onclick="showSection('products')">
+                        <div class="d-flex align-items-center justify-content-between gap-2">
+                            <div>
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <span class="dash-kpi-icon bg-success-subtle text-success"><i class="bi bi-box-seam"></i></span>
+                                    <span class="small fw-bold text-dark">Sản phẩm</span>
+                                </div>
+                                <div class="dash-kpi-big" id="dashTotalProducts">0</div>
+                                <div class="small fw-semibold text-danger mt-1" id="dashOutOfStockNote">0 sản phẩm hết hàng</div>
+                            </div>
+                            <span class="small fw-semibold text-success">Quản lý kho &rarr;</span>
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-6">
-                    <div class="chart-card">
-                        <div class="mb-3">
-                            <h6 class="admin-panel-title">Phân Bổ Sản Phẩm Theo 11 Danh Mục</h6>
-                            <div class="admin-panel-sub">Số lượng mặt hàng đang kinh doanh trong từng nhóm sức khỏe</div>
-                        </div>
-                        <div style="height: 290px; position: relative;">
-                            <canvas id="categoryShareChart"></canvas>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-8">
-                    <div class="chart-card">
-                        <div class="mb-3">
-                            <h6 class="admin-panel-title">Thống Kê Trạng Thái Đơn Hàng</h6>
-                            <div class="admin-panel-sub">Tổng hợp số lượng đơn hàng theo từng giai đoạn xử lý</div>
-                        </div>
-                        <div style="height: 230px; position: relative;">
-                            <canvas id="orderStatusChart"></canvas>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-4">
-                    <div class="chart-card">
-                        <div class="mb-3">
-                            <h6 class="admin-panel-title">Phương Thức Thanh Toán</h6>
-                            <div class="admin-panel-sub">Tỷ lệ đơn COD và Chuyển khoản VietQR</div>
-                        </div>
-                        <div style="height: 230px; position: relative;">
-                            <canvas id="paymentMethodChart"></canvas>
+                <div class="col-md-6">
+                    <div class="dash-kpi-card is-clickable" onclick="showSection('users')">
+                        <div class="d-flex align-items-center justify-content-between gap-2">
+                            <div>
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <span class="dash-kpi-icon bg-info-subtle text-info"><i class="bi bi-people"></i></span>
+                                    <span class="small fw-bold text-dark">Người dùng</span>
+                                </div>
+                                <div class="dash-kpi-big" id="dashTotalUsers">0</div>
+                                <div class="small text-muted mt-1" id="dashUsersSub">Tài khoản khách hàng · 0 liên hệ mới</div>
+                            </div>
+                            <span class="small fw-semibold text-success">Danh sách KH &rarr;</span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- HÀNG VẬN HÀNH: ĐƠN GẦN ĐÂY & CẢNH BÁO TỒN KHO -->
-            <div class="row g-4 mb-4">
-                <div class="col-lg-7">
-                    <div class="chart-card">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <div>
-                                <h6 class="admin-panel-title">Đơn Hàng Gần Đây</h6>
-                                <div class="admin-panel-sub">5 đơn hàng mới nhất cần theo dõi &amp; xử lý nhanh</div>
-                            </div>
-                            <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-semibold" onclick="showSection('orders')">Xem tất cả &rsaquo;</button>
+            <!-- KHỐI 2: BIỂU ĐỒ DOANH THU THEO NGÀY / TUẦN / QUÝ / NĂM + SO SÁNH KỲ TRƯỚC + XEM DẠNG BẢNG -->
+            <div class="chart-card mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="dash-kpi-icon bg-success-subtle text-success"><i class="bi bi-graph-up-arrow"></i></span>
+                        <div>
+                            <h6 class="admin-panel-title">Doanh thu</h6>
+                            <div class="admin-panel-sub">Đơn hoàn tất &amp; đã thanh toán, theo ngày đặt hàng</div>
                         </div>
-                        <div class="table-responsive">
-                            <table class="table admin-table align-middle mb-0">
-                                <thead>
-                                    <tr>
-                                        <th>Mã Đơn</th>
-                                        <th>Khách Hàng</th>
-                                        <th>Tổng Tiền</th>
-                                        <th>Trạng Thái</th>
-                                        <th class="text-end">Xem</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="dashRecentOrdersBody"></tbody>
-                            </table>
+                    </div>
+                    <div class="dash-period-tabs" id="revenuePeriodTabs">
+                        <button type="button" class="dash-period-btn active" data-period="day" onclick="setRevenueChartPeriod('day', this)">Ngày</button>
+                        <button type="button" class="dash-period-btn" data-period="week" onclick="setRevenueChartPeriod('week', this)">Tuần</button>
+                        <button type="button" class="dash-period-btn" data-period="quarter" onclick="setRevenueChartPeriod('quarter', this)">Quý</button>
+                        <button type="button" class="dash-period-btn" data-period="year" onclick="setRevenueChartPeriod('year', this)">Năm</button>
+                    </div>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-lg-3 col-sm-6">
+                        <div class="dash-rev-subcard">
+                            <div class="dash-rev-sublabel">Tổng doanh thu</div>
+                            <div class="dash-rev-subval text-success" id="revSummaryTotal">0đ</div>
+                            <div class="text-muted mt-1" style="font-size: 11px;" id="revSummaryGrowth">So với kỳ trước</div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-sm-6">
+                        <div class="dash-rev-subcard">
+                            <div class="dash-rev-sublabel">Số đơn hợp lệ</div>
+                            <div class="dash-rev-subval" id="revSummaryOrders">0</div>
+                            <div class="text-muted mt-1" style="font-size: 11px;">Trong kỳ đang xem</div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-sm-6">
+                        <div class="dash-rev-subcard">
+                            <div class="dash-rev-sublabel">Trung bình mỗi đơn</div>
+                            <div class="dash-rev-subval" id="revSummaryAov">0đ</div>
+                            <div class="text-muted mt-1" style="font-size: 11px;">Giá trị đơn TB (AOV)</div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-sm-6">
+                        <div class="dash-rev-subcard">
+                            <div class="dash-rev-sublabel" id="revSummaryPeakLabel">Ngày cao nhất</div>
+                            <div class="dash-rev-subval text-dark" id="revSummaryPeakVal">0đ</div>
+                            <div class="text-muted mt-1" style="font-size: 11px;" id="revSummaryPeakDate">--</div>
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-5">
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <div class="d-flex align-items-center gap-2 small text-muted">
+                        <span style="width:10px;height:10px;border-radius:3px;background:#0f4c3a;display:inline-block;"></span>
+                        <span id="revPeriodCaption">30 ngày gần nhất</span>
+                    </div>
+                    <button type="button" class="dash-prev-toggle active" id="btnTogglePrevPeriod" onclick="toggleRevenuePrevPeriod()">
+                        <span style="border-top: 2px dashed currentColor; width: 16px; display: inline-block;"></span>
+                        <span>Kỳ trước</span>
+                    </button>
+                </div>
+
+                <div style="height: 270px; position: relative;">
+                    <canvas id="revenueTimeSeriesChart"></canvas>
+                </div>
+
+                <div class="mt-3 pt-2 border-top">
+                    <button type="button" class="btn btn-link btn-sm p-0 text-success fw-semibold text-decoration-none" id="btnToggleRevTable" onclick="toggleRevenueDataTable()">
+                        <i class="bi bi-caret-right-fill me-1" id="revTableCaret"></i> Xem dạng bảng
+                    </button>
+                    <div id="revenueDataTableWrap" class="table-responsive mt-2" style="display: none; max-height: 240px; overflow-y: auto;">
+                        <table class="table table-sm admin-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Thời gian</th>
+                                    <th class="text-center">Số đơn</th>
+                                    <th class="text-end">Doanh thu kỳ này</th>
+                                    <th class="text-end">Kỳ trước</th>
+                                    <th class="text-end">Chênh lệch</th>
+                                </tr>
+                            </thead>
+                            <tbody id="revenueDataTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KHỐI 3: SẢN PHẨM HẾT HÀNG & SẢN PHẨM SẮP HẾT HÀNG -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6">
                     <div class="chart-card">
                         <div class="d-flex justify-content-between align-items-center mb-3">
-                            <div>
-                                <h6 class="admin-panel-title">Cảnh Báo Tồn Kho</h6>
-                                <div class="admin-panel-sub">Sản phẩm sắp hết hoặc tồn kho thấp nhất</div>
-                            </div>
-                            <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-semibold" onclick="showSection('products')">Quản lý kho &rsaquo;</button>
+                            <h6 class="admin-panel-title">Sản phẩm hết hàng</h6>
+                            <span class="badge bg-danger rounded-pill px-3 py-1">Hết hàng · <span id="dashOutStockCount">0</span></span>
+                        </div>
+                        <div id="dashOutOfStockList" class="d-flex flex-column gap-2"></div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="chart-card">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="admin-panel-title">Sản phẩm sắp hết hàng</h6>
+                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-3 py-1">Sắp hết · <span id="dashLowStockBadgeCount">0</span></span>
                         </div>
                         <div id="dashLowStockList" class="d-flex flex-column gap-2"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- HÀNG PHÂN TÍCH: TOP KHÁCH HÀNG & HIỆU QUẢ VOUCHER / DANH MỤC -->
-            <div class="row g-4">
+            <!-- KHỐI 4: ĐƠN THEO TRẠNG THÁI (DONUT + BẢNG %) & BÁN CHẠY NHẤT -->
+            <div class="row g-4 mb-4">
                 <div class="col-lg-6">
                     <div class="chart-card">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <span class="dash-kpi-icon bg-success-subtle text-success"><i class="bi bi-pie-chart-fill"></i></span>
                             <div>
-                                <h6 class="admin-panel-title">Top Khách Hàng Chi Tiêu Cao Nhất</h6>
-                                <div class="admin-panel-sub">Xếp hạng theo tổng giá trị đơn hàng hợp lệ</div>
+                                <h6 class="admin-panel-title">Đơn theo trạng thái</h6>
+                                <div class="admin-panel-sub">Mọi đơn đã đặt, kể cả đơn đã hủy / trả hàng</div>
                             </div>
-                            <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-semibold" onclick="showSection('users')">Danh sách KH &rsaquo;</button>
                         </div>
-                        <div class="table-responsive">
-                            <table class="table admin-table align-middle mb-0">
-                                <thead>
-                                    <tr>
-                                        <th>#</th>
-                                        <th>Khách Hàng</th>
-                                        <th class="text-center">Số Đơn</th>
-                                        <th class="text-end">Tổng Chi Tiêu</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="dashTopCustomersBody"></tbody>
-                            </table>
+                        <div class="row align-items-center g-3">
+                            <div class="col-sm-5">
+                                <div class="dash-donut-wrap">
+                                    <canvas id="orderStatusDonutChart"></canvas>
+                                    <div class="dash-donut-center">
+                                        <div class="dash-donut-num" id="donutTotalOrders">0</div>
+                                        <div class="text-muted" style="font-size: 11px;">tổng số đơn</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-7">
+                                <div id="orderStatusLegendList"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
+
                 <div class="col-lg-6">
-                    <div class="chart-card">
-                        <div class="mb-3">
-                            <h6 class="admin-panel-title">Hiệu Quả Mã Giảm Giá &amp; Nhóm Hàng Nổi Bật</h6>
-                            <div class="admin-panel-sub">Tần suất sử dụng voucher và tỷ trọng doanh thu ước tính theo danh mục</div>
+                    <div class="chart-card d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <span class="dash-kpi-icon bg-warning-subtle text-warning"><i class="bi bi-award-fill"></i></span>
+                                <div>
+                                    <h6 class="admin-panel-title">Bán chạy nhất</h6>
+                                    <div class="admin-panel-sub">Top 5 sản phẩm có lượt bán cao nhất &amp; doanh thu ước tính</div>
+                                </div>
+                            </div>
+                            <div id="dashBestSellersList" class="d-flex flex-column gap-3"></div>
                         </div>
-                        <div id="dashVoucherStatsList" class="d-flex flex-wrap gap-2 mb-3 pb-3 border-bottom"></div>
-                        <div id="dashTopCategoriesList" class="d-flex flex-column gap-2"></div>
+                        <div class="mt-3 pt-2 border-top">
+                            <button type="button" class="btn btn-link btn-sm p-0 text-success fw-semibold text-decoration-none" onclick="showSection('products')">
+                                Xem thống kê theo sản phẩm &rarr;
+                            </button>
+                        </div>
                     </div>
+                </div>
+            </div>
+
+            <!-- KHỐI 5: TỒN KHO NHIỀU NHẤT (FULL-WIDTH 2 CỘT TOP 10 + GIÁ TRỊ HÀNG TỒN + CẢNH BÁO TỒN CHƯA BÁN) -->
+            <div class="chart-card mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="dash-kpi-icon bg-primary-subtle text-primary"><i class="bi bi-boxes"></i></span>
+                        <h6 class="admin-panel-title">Tồn kho nhiều nhất</h6>
+                    </div>
+                    <button type="button" class="btn btn-link btn-sm p-0 text-success fw-semibold text-decoration-none" onclick="showSection('products')">
+                        Xem tất cả sản phẩm &rarr;
+                    </button>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-md-4">
+                        <div class="dash-rev-subcard d-flex align-items-center gap-3">
+                            <span class="dash-kpi-icon bg-success-subtle text-success"><i class="bi bi-box-seam"></i></span>
+                            <div>
+                                <div class="dash-rev-sublabel mb-0">Tổng hàng trong kho</div>
+                                <div class="dash-rev-subval"><span id="invSumTotalUnits">0</span> <span class="small fw-normal text-muted">sản phẩm</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="dash-rev-subcard d-flex align-items-center gap-3">
+                            <span class="dash-kpi-icon bg-primary-subtle text-primary"><i class="bi bi-cash-stack"></i></span>
+                            <div>
+                                <div class="dash-rev-sublabel mb-0">Giá trị hàng tồn</div>
+                                <div class="dash-rev-subval text-success" id="invSumTotalValue">0đ</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="dash-rev-subcard d-flex align-items-center gap-3">
+                            <span class="dash-kpi-icon bg-warning-subtle text-warning"><i class="bi bi-clock"></i></span>
+                            <div>
+                                <div class="dash-rev-sublabel mb-0">Chưa bán được</div>
+                                <div class="dash-rev-subval" id="invSumUnsold">0 / 0 món</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-3 small text-muted mb-3">
+                    <span class="d-inline-flex align-items-center gap-1"><span style="width:12px;height:6px;border-radius:99px;background:#0f4c3a;display:inline-block;"></span> Còn trong kho</span>
+                    <span class="d-inline-flex align-items-center gap-1"><span style="width:12px;height:6px;border-radius:99px;background:#cbd5e1;display:inline-block;"></span> Đã bán</span>
+                </div>
+
+                <div class="row g-3" id="dashHighStockGrid"></div>
+
+                <div class="dash-insight-bar mt-3" id="dashUnsoldInsightBar" style="display: none;">
+                    <span id="dashUnsoldInsightText"></span>
+                    <button type="button" class="btn btn-link btn-sm p-0 fw-bold text-warning-emphasis text-decoration-none" onclick="showSection('products')">Xem kho hàng &rarr;</button>
+                </div>
+            </div>
+
+            <!-- KHỐI 6: ĐƠN HÀNG GẦN ĐÂY (FULL-WIDTH TABLE) -->
+            <div class="chart-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h6 class="admin-panel-title">Đơn hàng gần đây</h6>
+                        <div class="admin-panel-sub">Nhấn vào mã đơn để xem chi tiết &amp; xử lý ngay</div>
+                    </div>
+                    <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-semibold" onclick="showSection('orders')">Xem tất cả &rsaquo;</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table admin-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Mã đơn</th>
+                                <th>Khách hàng</th>
+                                <th>Ngày đặt</th>
+                                <th class="text-end">Tổng tiền</th>
+                                <th class="text-end">Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashRecentOrdersBody"></tbody>
+                    </table>
                 </div>
             </div>
         </div>
@@ -430,18 +563,15 @@
 
             <div class="admin-panel p-0">
                 <div class="table-responsive">
-                    <table class="table admin-table align-middle">
+                    <table class="table admin-table admin-table-compact align-middle">
                         <thead>
                             <tr>
                                 <th style="width: 36px;"><input type="checkbox" class="form-check-input" id="selectAllProdsCheck" onchange="toggleSelectAllVisibleProducts(this.checked)"></th>
-                                <th>Mã SP</th>
-                                <th>Hình Ảnh</th>
-                                <th>Tên Sản Phẩm</th>
+                                <th style="min-width: 260px;">Sản Phẩm</th>
                                 <th>Danh Mục</th>
-                                <th>Giá Bán</th>
+                                <th class="text-end">Giá Bán</th>
                                 <th class="text-center">Tồn Kho</th>
-                                <th class="text-center">Đã Bán / Sao</th>
-                                <th>Trạng Thái</th>
+                                <th class="text-center">Đã Bán</th>
                                 <th class="text-end">Thao Tác</th>
                             </tr>
                         </thead>
@@ -534,16 +664,15 @@
 
             <div class="admin-panel p-0">
                 <div class="table-responsive">
-                    <table class="table admin-table align-middle">
+                    <table class="table admin-table admin-table-compact align-middle">
                         <thead>
                             <tr>
                                 <th>Mã Đơn</th>
-                                <th>Khách Hàng &amp; Giao Nhận</th>
-                                <th>Sản Phẩm</th>
-                                <th>Tổng Tiền</th>
-                                <th>Thanh Toán</th>
-                                <th>Trạng Thái Đơn</th>
-                                <th class="text-end">Xử Lý Đơn</th>
+                                <th>Khách Hàng</th>
+                                <th style="min-width: 200px;">Sản Phẩm</th>
+                                <th class="text-end">Thanh Toán</th>
+                                <th class="text-center">Trạng Thái</th>
+                                <th class="text-end">Xử Lý</th>
                             </tr>
                         </thead>
                         <tbody id="orderTableBody"></tbody>
@@ -715,7 +844,7 @@ Khách hàng được kiểm tra ngoại quan hộp và tem chống giả trư�
             <div class="admin-page-head">
                 <div>
                     <h4>Danh Sách Khách Hàng Đã Đăng Ký</h4>
-                    <div class="small text-muted mt-1">Phân hạng tự động theo chi tiêu, xem chi tiết lịch sử đơn hàng từng khách</div>
+                    <div class="small text-muted mt-1">Quản lý tài khoản đã đăng ký và xem chi tiết lịch sử đơn hàng từng khách</div>
                 </div>
             </div>
 
@@ -736,10 +865,10 @@ Khách hàng được kiểm tra ngoại quan hộp và tem chống giả trư�
                 </div>
                 <div class="mini-summary-card">
                     <div>
-                        <div class="mini-summary-label">Khách hàng VIP</div>
-                        <div class="mini-summary-val text-warning" id="userSumVip">0</div>
+                        <div class="mini-summary-label">Chưa có đơn hàng</div>
+                        <div class="mini-summary-val text-secondary" id="userSumNoOrder">0</div>
                     </div>
-                    <span class="badge bg-warning-subtle text-warning rounded-3 p-2"><i class="bi bi-award"></i></span>
+                    <span class="badge bg-secondary-subtle text-secondary rounded-3 p-2"><i class="bi bi-person"></i></span>
                 </div>
                 <div class="mini-summary-card">
                     <div>
@@ -774,7 +903,6 @@ Khách hàng được kiểm tra ngoại quan hộp và tem chống giả trư�
                                 <th>STT</th>
                                 <th>Họ và Tên</th>
                                 <th>Email</th>
-                                <th>Hạng KH</th>
                                 <th class="text-center">Số Đơn</th>
                                 <th>Tổng Chi Tiêu</th>
                                 <th>Nguồn ĐK</th>
@@ -1101,14 +1229,14 @@ Khách hàng được kiểm tra ngoại quan hộp và tem chống giả trư�
 
     <!-- MODAL CHI TIẾT ĐƠN HÀNG -->
     <div class="modal fade" id="orderDetailModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
             <div class="modal-content">
-                <div class="modal-header border-bottom">
+                <div class="modal-header border-bottom py-3">
                     <h6 class="modal-title fw-bold text-dark">Chi Tiết Đơn Hàng <span id="detailOrderCode" class="text-success"></span></h6>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
                 </div>
-                <div class="modal-body" id="orderDetailBody"></div>
-                <div class="modal-footer border-top" id="orderDetailFooter"></div>
+                <div class="modal-body py-3" id="orderDetailBody"></div>
+                <div class="modal-footer border-top py-2" id="orderDetailFooter"></div>
             </div>
         </div>
     </div>
@@ -1251,8 +1379,8 @@ Khách hàng được kiểm tra ngoại quan hộp và tem chống giả trư�
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <script src="../js/dulieu-sanpham.js?v=20261208"></script>
-    <script src="../js/dungchung.js?v=20261208"></script>
-    <script src="../js/quantri.js?v=20261208"></script>
+    <script src="../js/dulieu-sanpham.js?v=20261211q"></script>
+    <script src="../js/dungchung.js?v=20261211q"></script>
+    <script src="../js/quantri.js?v=20261211r"></script>
 </body>
 </html>

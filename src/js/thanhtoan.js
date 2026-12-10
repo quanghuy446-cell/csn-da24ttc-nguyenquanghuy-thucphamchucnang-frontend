@@ -1,26 +1,40 @@
 if (localStorage.getItem('isLoggedIn') !== 'true') {
-    window.location.href = 'dangnhap.html';
+    window.location.href = `dangnhap.html?redirect=${encodeURIComponent(window.location.href)}`;
 }
 
 const API_V2_BASE = 'https://provinces.open-api.vn/api/v2';
 const provinceSelect = document.getElementById('provinceSelect');
 const wardSelect = document.getElementById('wardSelect');
+const relProvinceSelect = document.getElementById('relProvinceSelect');
+const relWardSelect = document.getElementById('relWardSelect');
 const apiErrorText = document.getElementById('apiErrorText');
 const checkoutAlert = document.getElementById('checkoutAlert');
-let selectedAddressIdx = -1;
 let currentGrandTotal = 0;
 
-function getAddressStorageKey() {
-    const key = getUserStorageKey('savedAddresses');
-    return key || 'savedAddresses_guest';
+function getLoggedInAccountRecord() {
+    const email = (getCurrentUserEmail() || '').trim().toLowerCase();
+    if (!email) return null;
+    const users = JSON.parse(localStorage.getItem('usersList')) || [];
+    return users.find(u => (u.email || '').trim().toLowerCase() === email) || null;
 }
 
-function getSavedAddressesForAccount() {
-    return JSON.parse(localStorage.getItem(getAddressStorageKey())) || [];
+function isRelativeDeliveryMode() {
+    return Boolean(document.getElementById('deliveryRelative')?.checked);
 }
 
-function saveAddressesForAccount(list) {
-    localStorage.setItem(getAddressStorageKey(), JSON.stringify(list));
+function toggleDeliveryMode() {
+    const isRel = isRelativeDeliveryMode();
+    const selfSec = document.getElementById('selfDeliverySection');
+    const relSec = document.getElementById('relativeDeliverySection');
+    const lblSelf = document.getElementById('labelDeliverySelf');
+    const lblRel = document.getElementById('labelDeliveryRelative');
+    if (selfSec) selfSec.style.display = isRel ? 'none' : 'block';
+    if (relSec) relSec.style.display = isRel ? 'block' : 'none';
+    if (lblSelf) lblSelf.classList.toggle('active', !isRel);
+    if (lblRel) lblRel.classList.toggle('active', isRel);
+    closeAllLocationPickers();
+    hideCheckoutError();
+    updateBankTransferNote();
 }
 
 function showCheckoutError(msg) {
@@ -240,7 +254,7 @@ async function initPayOsPaymentSession(forceNew = false) {
 
     stopPayOsPolling();
     payOsModeActive = false;
-    setQrAutoStatus('waiting', 'Đang tạo mã thanh toán payOS (MB Bank)...');
+    setQrAutoStatus('waiting', 'Đang tạo mã VietQR thanh toán...');
 
     const numericCode = Number(String(Date.now()).slice(-9));
     const shortDesc = String(currentTransferRef || `DH${numericCode}`).slice(0, 9);
@@ -292,13 +306,13 @@ async function initPayOsPaymentSession(forceNew = false) {
                 qrExpiresAt = Date.now() + QR_EXPIRE_SECONDS * 1000;
             }
             startQrCountdown();
-            setQrAutoStatus('waiting', 'Đã kết nối payOS (MB Bank)... Chuyển khoản xong hệ thống tự động xác nhận ngay.');
+            setQrAutoStatus('waiting', 'Đã tạo mã VietQR thành công. Sau khi chuyển khoản, hệ thống sẽ tự động xác nhận đơn hàng.');
             startPayOsPolling(d.orderCode);
             return;
         }
-        setQrAutoStatus('waiting', `payOS báo: ${json?.desc || 'Không tạo được mã'} · Vui lòng kiểm tra lại cấu hình.`);
+        setQrAutoStatus('waiting', 'Không thể tạo mã thanh toán tự động lúc này. Vui lòng thử lại hoặc chọn thanh toán khi nhận hàng (COD).');
     } catch (err) {
-        setQrAutoStatus('waiting', 'Không thể kết nối cầu nối payOS. Vui lòng thử lại hoặc dùng nút Demo.');
+        setQrAutoStatus('waiting', 'Kết nối thanh toán trực tuyến đang tạm gián đoạn. Vui lòng thử lại hoặc chọn thanh toán khi nhận hàng (COD).');
     }
 }
 
@@ -386,10 +400,18 @@ function copyTransferContent() {
     if (txt && navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).catch(() => {});
     }
-    showSiteToast(`Đã sao chép nội dung CK: ${txt}`);
+    showSiteToast(`Đã sao chép nội dung chuyển khoản: ${txt}`);
 }
 
 function isShippingInfoComplete() {
+    if (isRelativeDeliveryMode()) {
+        const rName = (document.getElementById('relName')?.value || '').trim();
+        const rPhone = (document.getElementById('relPhone')?.value || '').trim();
+        const rStreet = (document.getElementById('relStreetAddress')?.value || '').trim();
+        const rProv = relProvinceSelect ? relProvinceSelect.value : '';
+        const rWard = relWardSelect ? relWardSelect.value : '';
+        return rName.length >= 2 && isValidVietnamPhone10(rPhone) && Boolean(rProv) && Boolean(rWard) && rStreet.length > 0;
+    }
     const name = (document.getElementById('cusName')?.value || '').trim();
     const phone = (document.getElementById('cusPhone')?.value || '').trim();
     const email = (document.getElementById('cusEmail')?.value || '').trim();
@@ -413,18 +435,24 @@ function updatePaymentMethodLockState() {
 function toggleBankInfo(fromBankClick = false) {
     const bankRadio = document.getElementById('bank');
     const codRadio = document.getElementById('cod');
+    const codWrap = document.getElementById('codOptionWrap');
+    const bankWrap = document.getElementById('bankOptionWrap');
     const isBank = bankRadio && bankRadio.checked;
 
     if (isBank && fromBankClick && !isShippingInfoComplete()) {
         if (codRadio) codRadio.checked = true;
+        if (codWrap) codWrap.classList.add('active');
+        if (bankWrap) bankWrap.classList.remove('active');
         showCheckoutError('Vui lòng điền đầy đủ thông tin giao hàng trước khi chọn chuyển khoản ngân hàng.');
         const hint = document.getElementById('bankSelectedHint');
         if (hint) hint.style.setProperty('display', 'none', 'important');
         const btn = document.getElementById('btnSubmitOrder');
-        if (btn) btn.textContent = 'ĐẶT HÀNG NGAY';
+        if (btn) btn.textContent = 'Đặt hàng';
         return;
     }
 
+    if (codWrap) codWrap.classList.toggle('active', !isBank);
+    if (bankWrap) bankWrap.classList.toggle('active', isBank);
     hideCheckoutError();
     updateBankTransferNote();
     const hint = document.getElementById('bankSelectedHint');
@@ -432,146 +460,249 @@ function toggleBankInfo(fromBankClick = false) {
         hint.style.setProperty('display', isBank ? 'flex' : 'none', 'important');
     }
     const btn = document.getElementById('btnSubmitOrder');
-    if (btn) btn.textContent = isBank ? 'TIẾP TỤC QUÉT QR THANH TOÁN' : 'ĐẶT HÀNG NGAY';
+    if (btn) btn.textContent = isBank ? 'Tiếp tục quét QR thanh toán' : 'Đặt hàng';
 
     if (isBank && fromBankClick) {
         submitOrder();
     }
 }
 
-function toggleAddressLabel() {
-    document.getElementById('addressLabelWrapper').style.display = document.getElementById('saveAddressCheck').checked ? 'block' : 'none';
+// ==========================================================================
+// BỘ CHỌN TỈNH/TP & PHƯỜNG/XÃ 2 TAB (TỈNH / TP | PHƯỜNG / XÃ)
+// ==========================================================================
+let cachedProvincesList = [];
+const cachedWardsByProvince = {};
+const locState = {
+    self: { provinceCode: '', provinceName: '', wardCode: '', wardName: '', activeTab: 'province', query: '' },
+    rel: { provinceCode: '', provinceName: '', wardCode: '', wardName: '', activeTab: 'province', query: '' }
+};
+
+function getLocIds(scope) {
+    return scope === 'rel'
+        ? { wrap: 'relLocWrap', trigger: 'relLocTrigger', label: 'relLocLabel', panel: 'relLocPanel', tabProv: 'relTabProv', tabWard: 'relTabWard', search: 'relLocSearch', list: 'relLocList', provInput: 'relProvinceSelect', wardInput: 'relWardSelect' }
+        : { wrap: 'selfLocWrap', trigger: 'selfLocTrigger', label: 'selfLocLabel', panel: 'selfLocPanel', tabProv: 'selfTabProv', tabWard: 'selfTabWard', search: 'selfLocSearch', list: 'selfLocList', provInput: 'provinceSelect', wardInput: 'wardSelect' };
 }
 
-async function loadProvincesV2() {
-    try {
-        apiErrorText.style.display = 'none';
-        const res = await fetch(`${API_V2_BASE}/p/`);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const provinces = await res.json();
+function syncLocHiddenInputs(scope) {
+    const ids = getLocIds(scope);
+    const st = locState[scope];
+    const pIn = document.getElementById(ids.provInput);
+    const wIn = document.getElementById(ids.wardInput);
+    if (pIn) pIn.value = st.provinceCode || '';
+    if (wIn) wIn.value = st.wardCode || '';
 
-        provinceSelect.innerHTML = '<option value="">-- Chọn Tỉnh / Thành phố --</option>';
-        provinces.forEach(p => {
-            const opt = document.createElement('option');
-            opt.value = p.code;
-            opt.textContent = p.name;
-            provinceSelect.appendChild(opt);
-        });
-    } catch (err) {
-        apiErrorText.textContent = 'Không thể tải danh sách Tỉnh/Thành phố, vui lòng kiểm tra kết nối mạng.';
-        apiErrorText.style.display = 'block';
+    const trig = document.getElementById(ids.trigger);
+    const lbl = document.getElementById(ids.label);
+    const tabWard = document.getElementById(ids.tabWard);
+    if (tabWard) tabWard.disabled = !st.provinceCode;
+
+    if (lbl && trig) {
+        if (st.provinceName && st.wardName) {
+            lbl.textContent = `${st.wardName}, ${st.provinceName}`;
+            trig.classList.remove('is-placeholder');
+        } else if (st.provinceName) {
+            lbl.textContent = `${st.provinceName} — chọn Phường/Xã`;
+            trig.classList.remove('is-placeholder');
+        } else {
+            lbl.textContent = 'Tỉnh/TP, Phường/Xã';
+            trig.classList.add('is-placeholder');
+        }
     }
 }
 
-async function loadWardsByProvince(provinceCode, preselectWardCode) {
-    wardSelect.innerHTML = '<option value="">-- Chọn Phường / Xã --</option>';
-    wardSelect.disabled = true;
-    apiErrorText.style.display = 'none';
-    if (!provinceCode) return;
-
-    try {
-        let wards = [];
-        const res = await fetch(`${API_V2_BASE}/p/${provinceCode}?depth=2`);
-        if (res.ok) {
-            const data = await res.json();
-            if (Array.isArray(data.wards)) wards = data.wards;
-        }
-        if (wards.length === 0) {
-            const resW = await fetch(`${API_V2_BASE}/w/?province=${provinceCode}`);
-            if (resW.ok) wards = await resW.json();
-        }
-
-        wards.forEach(w => {
-            const opt = document.createElement('option');
-            opt.value = w.code;
-            opt.textContent = w.name;
-            wardSelect.appendChild(opt);
-        });
-        wardSelect.disabled = false;
-        if (preselectWardCode) {
-            wardSelect.value = preselectWardCode;
-        }
-    } catch (err) {
-        apiErrorText.textContent = 'Không thể tải danh sách Phường/Xã, vui lòng thử lại.';
-        apiErrorText.style.display = 'block';
-    }
-}
-
-provinceSelect.addEventListener('change', function () {
-    loadWardsByProvince(this.value, '');
-});
-
-function renderSavedAddresses() {
-    const saved = getSavedAddressesForAccount();
-    const wrapper = document.getElementById('savedAddressWrapper');
-    const listEl = document.getElementById('savedAddressList');
-
-    if (saved.length === 0) {
-        wrapper.style.display = 'none';
-        return;
-    }
-    wrapper.style.display = 'block';
-    listEl.innerHTML = '';
-
-    saved.forEach((addr, idx) => {
-        const isActive = idx === selectedAddressIdx;
-        listEl.innerHTML += `
-            <div class="border rounded p-2 px-3 d-flex justify-content-between align-items-center ${isActive ? 'border-success bg-light' : ''}" style="cursor: pointer;" onclick="applySavedAddress(${idx})">
-                <div class="small">
-                    <span class="badge bg-success me-1">${addr.label || 'Địa chỉ ' + (idx + 1)}</span>
-                    <strong>${addr.name}</strong> • ${addr.phone}
-                    <div class="text-muted mt-1">${addr.street}, ${addr.wardName}, ${addr.provinceName}</div>
-                </div>
-                <button type="button" class="btn btn-sm btn-outline-danger ms-2" onclick="deleteSavedAddress(${idx}, event)" title="Xóa địa chỉ">&times;</button>
-            </div>
-        `;
+function closeAllLocationPickers() {
+    ['self', 'rel'].forEach(scope => {
+        const ids = getLocIds(scope);
+        document.getElementById(ids.panel)?.classList.remove('open');
+        document.getElementById(ids.trigger)?.classList.remove('open');
     });
 }
 
-async function applySavedAddress(idx) {
-    const saved = getSavedAddressesForAccount();
-    const addr = saved[idx];
-    if (!addr) return;
-
-    selectedAddressIdx = idx;
-    document.getElementById('cusName').value = addr.name || '';
-    document.getElementById('cusPhone').value = addr.phone || '';
-    document.getElementById('cusEmail').value = addr.email || '';
-    document.getElementById('streetAddress').value = addr.street || '';
-    document.getElementById('saveAddressCheck').checked = false;
-    toggleAddressLabel();
-
-    if (addr.provinceCode) {
-        provinceSelect.value = addr.provinceCode;
-        await loadWardsByProvince(addr.provinceCode, addr.wardCode);
+function toggleLocationPicker(scope) {
+    const ids = getLocIds(scope);
+    const panel = document.getElementById(ids.panel);
+    const trigger = document.getElementById(ids.trigger);
+    if (!panel || !trigger) return;
+    const willOpen = !panel.classList.contains('open');
+    closeAllLocationPickers();
+    if (willOpen) {
+        panel.classList.add('open');
+        trigger.classList.add('open');
+        const searchEl = document.getElementById(ids.search);
+        if (searchEl) searchEl.value = '';
+        locState[scope].query = '';
+        switchLocTab(scope, locState[scope].provinceCode && !locState[scope].wardCode ? 'ward' : 'province');
+        setTimeout(() => searchEl?.focus(), 40);
     }
-    renderSavedAddresses();
+}
+
+function switchLocTab(scope, tab) {
+    const st = locState[scope];
+    if (tab === 'ward' && !st.provinceCode) return;
+    st.activeTab = tab;
+    st.query = '';
+    const ids = getLocIds(scope);
+    const searchEl = document.getElementById(ids.search);
+    if (searchEl) searchEl.value = '';
+    document.getElementById(ids.tabProv)?.classList.toggle('active', tab === 'province');
+    document.getElementById(ids.tabWard)?.classList.toggle('active', tab === 'ward');
+    renderLocList(scope);
+}
+
+function filterLocList(scope, val) {
+    locState[scope].query = val || '';
+    renderLocList(scope);
+}
+
+function renderLocList(scope) {
+    const ids = getLocIds(scope);
+    const listEl = document.getElementById(ids.list);
+    if (!listEl) return;
+    const st = locState[scope];
+    const q = normalizeSearchText(st.query);
+
+    if (st.activeTab === 'province') {
+        const filtered = q
+            ? cachedProvincesList.filter(p => normalizeSearchText(p.name).includes(q))
+            : cachedProvincesList;
+        if (filtered.length === 0) {
+            listEl.innerHTML = '<div class="p-3 text-center text-muted small">Không tìm thấy Tỉnh / TP phù hợp.</div>';
+            return;
+        }
+        listEl.innerHTML = filtered.map(p => `
+            <button type="button" class="ck-loc-item ${String(st.provinceCode) === String(p.code) ? 'selected' : ''}" onclick="selectLocProvince('${scope}', '${p.code}')">
+                <span>${p.name}</span>
+                ${String(st.provinceCode) === String(p.code) ? '<span class="text-success fw-bold">&#10003;</span>' : ''}
+            </button>
+        `).join('');
+    } else {
+        const wards = cachedWardsByProvince[st.provinceCode] || [];
+        const filtered = q
+            ? wards.filter(w => normalizeSearchText(w.name).includes(q))
+            : wards;
+        if (filtered.length === 0) {
+            listEl.innerHTML = '<div class="p-3 text-center text-muted small">Không tìm thấy Phường / Xã phù hợp.</div>';
+            return;
+        }
+        listEl.innerHTML = filtered.map(w => `
+            <button type="button" class="ck-loc-item ${String(st.wardCode) === String(w.code) ? 'selected' : ''}" onclick="selectLocWard('${scope}', '${w.code}')">
+                <span>${w.name}</span>
+                ${String(st.wardCode) === String(w.code) ? '<span class="text-success fw-bold">&#10003;</span>' : ''}
+            </button>
+        `).join('');
+    }
+}
+
+async function fetchWardsList(provinceCode) {
+    if (!provinceCode) return [];
+    if (Array.isArray(cachedWardsByProvince[provinceCode])) return cachedWardsByProvince[provinceCode];
+    let wards = [];
+    const res = await fetch(`${API_V2_BASE}/p/${provinceCode}?depth=2`);
+    if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.wards)) wards = data.wards;
+    }
+    if (wards.length === 0) {
+        const resW = await fetch(`${API_V2_BASE}/w/?province=${provinceCode}`);
+        if (resW.ok) wards = await resW.json();
+    }
+    cachedWardsByProvince[provinceCode] = wards;
+    return wards;
+}
+
+async function selectLocProvince(scope, code) {
+    const prov = cachedProvincesList.find(p => String(p.code) === String(code));
+    if (!prov) return;
+    const st = locState[scope];
+    st.provinceCode = String(prov.code);
+    st.provinceName = prov.name;
+    st.wardCode = '';
+    st.wardName = '';
+    syncLocHiddenInputs(scope);
+
+    const ids = getLocIds(scope);
+    const listEl = document.getElementById(ids.list);
+    if (listEl) listEl.innerHTML = '<div class="p-3 text-center text-muted small">Đang tải Phường / Xã...</div>';
+    try {
+        await fetchWardsList(st.provinceCode);
+        switchLocTab(scope, 'ward');
+    } catch (_) {
+        if (apiErrorText) {
+            apiErrorText.textContent = 'Không thể tải danh sách Phường/Xã, vui lòng thử lại.';
+            apiErrorText.style.display = 'block';
+        }
+    }
+}
+
+function selectLocWard(scope, code) {
+    const st = locState[scope];
+    const wards = cachedWardsByProvince[st.provinceCode] || [];
+    const ward = wards.find(w => String(w.code) === String(code));
+    if (!ward) return;
+    st.wardCode = String(ward.code);
+    st.wardName = ward.name;
+    syncLocHiddenInputs(scope);
+    closeAllLocationPickers();
     updatePaymentMethodLockState();
 }
 
-function deleteSavedAddress(idx, event) {
-    if (event) event.stopPropagation();
-    const saved = getSavedAddressesForAccount();
-    saved.splice(idx, 1);
-    saveAddressesForAccount(saved);
-    if (selectedAddressIdx === idx) selectedAddressIdx = -1;
-    renderSavedAddresses();
+document.addEventListener('click', function (e) {
+    if (!e.target.closest('.ck-loc-wrap')) {
+        closeAllLocationPickers();
+    }
+});
+
+async function loadProvincesV2() {
+    try {
+        if (apiErrorText) apiErrorText.style.display = 'none';
+        const res = await fetch(`${API_V2_BASE}/p/`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        cachedProvincesList = await res.json();
+        renderLocList('self');
+        renderLocList('rel');
+    } catch (err) {
+        if (apiErrorText) {
+            apiErrorText.textContent = 'Không thể tải danh sách Tỉnh/Thành phố, vui lòng kiểm tra kết nối mạng.';
+            apiErrorText.style.display = 'block';
+        }
+    }
 }
 
-function clearAddressForm() {
-    selectedAddressIdx = -1;
-    document.getElementById('cusName').value = '';
-    document.getElementById('cusPhone').value = '';
-    document.getElementById('cusEmail').value = getCurrentUserEmail() || '';
-    document.getElementById('streetAddress').value = '';
-    provinceSelect.value = '';
-    wardSelect.innerHTML = '<option value="">-- Chọn Phường / Xã --</option>';
-    wardSelect.disabled = true;
-    document.getElementById('saveAddressCheck').checked = true;
-    document.getElementById('addressLabel').value = '';
-    toggleAddressLabel();
-    renderSavedAddresses();
-    updatePaymentMethodLockState();
+async function prefillCheckoutFromAccount() {
+    const acc = getLoggedInAccountRecord();
+    const loggedEmail = getCurrentUserEmail() || '';
+    const loggedName = localStorage.getItem('username') || '';
+    const noteEl = document.getElementById('accountAutoFillNote');
+
+    document.getElementById('cusName').value = (acc && acc.username) || loggedName || '';
+    document.getElementById('cusEmail').value = (acc && acc.email) || loggedEmail || '';
+    document.getElementById('cusPhone').value = (acc && acc.phone) || '';
+    document.getElementById('streetAddress').value = (acc && acc.street) || '';
+
+    if (acc && acc.provinceCode) {
+        const prov = cachedProvincesList.find(p => String(p.code) === String(acc.provinceCode));
+        locState.self.provinceCode = String(acc.provinceCode);
+        locState.self.provinceName = (prov && prov.name) || acc.provinceName || '';
+        try {
+            const wards = await fetchWardsList(locState.self.provinceCode);
+            if (acc.wardCode) {
+                const ward = wards.find(w => String(w.code) === String(acc.wardCode));
+                locState.self.wardCode = String(acc.wardCode);
+                locState.self.wardName = (ward && ward.name) || acc.wardName || '';
+            }
+        } catch (_) {}
+        syncLocHiddenInputs('self');
+    }
+
+    if (noteEl) {
+        if (acc && acc.phone && acc.street && acc.provinceCode) {
+            noteEl.className = 'alert alert-success py-2 px-3 small mb-3 rounded-3 border-0';
+            noteEl.textContent = 'Thông tin giao hàng đã được điền sẵn tự động từ tài khoản của bạn.';
+        } else {
+            noteEl.className = 'alert alert-warning py-2 px-3 small mb-3 rounded-3 border-0';
+            noteEl.textContent = 'Tài khoản chưa có đầy đủ số điện thoại hoặc địa chỉ. Vui lòng bổ sung bên dưới, hệ thống sẽ tự lưu cho lần mua sau.';
+        }
+    }
 }
 
 let cartItems = [];
@@ -579,32 +710,102 @@ const summaryList = document.getElementById('summaryItemsList');
 const btnSubmitOrder = document.getElementById('btnSubmitOrder');
 let subTotal = 0;
 
+function updateCheckoutItemQty(index, delta) {
+    const items = getCartItems();
+    if (!items[index]) return;
+    const item = items[index];
+    const inventory = initInventoryCommon();
+    const prod = inventory.find(p => p.id === item.id || p.name === item.name);
+    const maxStock = prod ? (parseInt(prod.stock) || 99) : 99;
+    const nextQty = (parseInt(item.qty) || 1) + delta;
+    if (nextQty <= 0) {
+        items.splice(index, 1);
+    } else if (nextQty > maxStock) {
+        showSiteToast(`Kho chỉ còn ${maxStock} sản phẩm cho mặt hàng này.`, true);
+        return;
+    } else {
+        item.qty = nextQty;
+    }
+    saveCartItems(items);
+    renderCheckoutSummary();
+}
+
+function removeCheckoutItem(index) {
+    const items = getCartItems();
+    if (!items[index]) return;
+    items.splice(index, 1);
+    saveCartItems(items);
+    renderCheckoutSummary();
+    showSiteToast('Đã xóa sản phẩm khỏi giỏ hàng.');
+}
+
+function applyCheckoutManualVoucher() {
+    const input = document.getElementById('checkoutManualVoucherInput');
+    const fb = document.getElementById('checkoutVoucherFeedback');
+    const code = (input?.value || '').trim().toUpperCase();
+    if (!code) {
+        if (fb) {
+            fb.className = 'small mt-2 text-danger';
+            fb.textContent = 'Vui lòng nhập mã khuyến mãi.';
+            fb.style.display = 'block';
+        }
+        return;
+    }
+    const baseShippingFee = (subTotal > 0 && subTotal < 500000) ? 30000 : 0;
+    const res = evaluateVoucher(code, subTotal, baseShippingFee);
+    if (!res.valid) {
+        if (fb) {
+            fb.className = 'small mt-2 text-danger';
+            fb.textContent = res.message;
+            fb.style.display = 'block';
+        }
+        return;
+    }
+    saveVoucherToWallet(code);
+    setAppliedVoucherCode(code);
+    if (input) input.value = '';
+    if (fb) fb.style.display = 'none';
+    renderCheckoutSummary();
+    showSiteToast(res.message);
+}
+
 function renderCheckoutSummary() {
     cartItems = getCartItems();
     subTotal = 0;
     summaryList.innerHTML = '';
     const totalCountQty = cartItems.reduce((s, it) => s + (parseInt(it.qty) || 1), 0);
     const countBadge = document.getElementById('summaryItemCount');
-    if (countBadge) countBadge.textContent = `${cartItems.length} loại (${totalCountQty} hộp)`;
+    if (countBadge) countBadge.textContent = `${totalCountQty} SP`;
     if (cartItems.length === 0) {
-        summaryList.innerHTML = `<p class="text-muted small">Chưa có sản phẩm nào trong giỏ hàng. <a href="sanpham.html" class="fw-semibold text-success">Chọn mua ngay</a></p>`;
+        summaryList.innerHTML = `<p class="text-muted small mb-0">Chưa có sản phẩm nào trong giỏ hàng. <a href="sanpham.html" class="fw-semibold text-success">Chọn mua ngay</a></p>`;
         btnSubmitOrder.disabled = true;
     } else {
         btnSubmitOrder.disabled = false;
-        cartItems.forEach(item => {
+        cartItems.forEach((item, idx) => {
             const qty = parseInt(item.qty) || 1;
             const price = parseInt(item.price) || 0;
             const lineTotal = qty * price;
             subTotal += lineTotal;
 
             summaryList.innerHTML += `
-                <div class="d-flex align-items-center mb-2 pb-2 border-bottom">
-                    <img src="${item.img}" class="rounded border me-2 bg-white flex-shrink-0" alt="${item.name}" style="width: 46px; height: 46px; object-fit: contain;">
-                    <div class="flex-grow-1 min-w-0 me-2">
-                        <div class="small fw-semibold text-dark" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3;" title="${item.name}">${item.name}</div>
-                        <div class="text-muted" style="font-size: 11px;">SL: ${qty}</div>
+                <div class="ck-cart-row">
+                    <img src="${item.img}" class="ck-cart-thumb" alt="${item.name}">
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <div class="ck-cart-name" title="${item.name}">${item.name}</div>
+                            <button type="button" class="ck-cart-trash" onclick="removeCheckoutItem(${idx})" title="Xóa sản phẩm" aria-label="Xóa sản phẩm">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                            </button>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center gap-2">
+                            <span class="fw-bold text-dark" style="font-size: 0.92rem;">${lineTotal.toLocaleString('vi-VN')}<u>đ</u></span>
+                            <div class="ck-qty-stepper">
+                                <button type="button" onclick="updateCheckoutItemQty(${idx}, -1)" aria-label="Giảm số lượng" ${qty <= 1 ? 'disabled' : ''}>&minus;</button>
+                                <span>${qty}</span>
+                                <button type="button" onclick="updateCheckoutItemQty(${idx}, 1)" aria-label="Tăng số lượng">+</button>
+                            </div>
+                        </div>
                     </div>
-                    <span class="fw-bold text-danger small text-nowrap">${lineTotal.toLocaleString('vi-VN')}<u>đ</u></span>
                 </div>
             `;
         });
@@ -615,9 +816,11 @@ function renderCheckoutSummary() {
     const discRow = document.getElementById('checkoutDiscountRow');
     let discount = 0;
     let shippingDiscount = 0;
+    let appliedEval = null;
 
     if (code) {
         const res = evaluateVoucher(code, subTotal, baseShippingFee);
+        appliedEval = res;
         if (res.valid) {
             discount = res.discount;
             shippingDiscount = res.shippingDiscount;
@@ -626,12 +829,17 @@ function renderCheckoutSummary() {
 
     const voucherBoxEl = document.getElementById('checkoutVoucherBox');
     if (voucherBoxEl) {
-        voucherBoxEl.innerHTML = renderVoucherSelectorBarHtml(
-            subTotal,
-            baseShippingFee,
-            `openCheckoutVoucherPicker(${subTotal}, ${baseShippingFee})`,
-            `clearCheckoutVoucher()`
-        );
+        const hasValid = Boolean(code && appliedEval && appliedEval.valid);
+        voucherBoxEl.innerHTML = `
+            <button type="button" class="ck-voucher-pick-btn ${hasValid ? 'has-code' : ''}" onclick="openCheckoutVoucherPicker(${subTotal}, ${baseShippingFee})">
+                <span class="d-inline-flex align-items-center gap-2 text-truncate">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg>
+                    <span>${hasValid ? `${code} (-${appliedEval.totalSavings.toLocaleString('vi-VN')}đ)` : 'Chọn mã'}</span>
+                </span>
+                <span class="fs-6">&rsaquo;</span>
+            </button>
+            ${hasValid ? `<div class="d-flex justify-content-between align-items-center mb-2 px-1"><span class="text-success fw-semibold" style="font-size: 11.5px;">&#10003; ${appliedEval.message}</span><button type="button" class="btn btn-link btn-sm p-0 text-danger text-decoration-none fw-semibold" style="font-size: 11.5px;" onclick="clearCheckoutVoucher()">Bỏ mã</button></div>` : ''}
+        `;
     }
 
     if (discount > 0) {
@@ -642,8 +850,7 @@ function renderCheckoutSummary() {
     }
 
     const afterDiscount = Math.max(0, subTotal - discount);
-    const rawShipping = (afterDiscount > 0 && afterDiscount < 500000) ? 30000 : 0;
-    const shippingFee = Math.max(0, rawShipping - shippingDiscount);
+    const shippingFee = Math.max(0, baseShippingFee - shippingDiscount);
     currentGrandTotal = afterDiscount + shippingFee;
 
     document.getElementById('summarySubTotal').textContent = subTotal.toLocaleString('vi-VN') + 'đ';
@@ -672,15 +879,8 @@ function clearCheckoutVoucher() {
 document.addEventListener('DOMContentLoaded', async function () {
     renderCheckoutSummary();
     await loadProvincesV2();
-    renderSavedAddresses();
-    const saved = getSavedAddressesForAccount();
-    if (saved.length > 0) {
-        await applySavedAddress(0);
-    } else {
-        const loggedEmail = getCurrentUserEmail();
-        if (loggedEmail) document.getElementById('cusEmail').value = loggedEmail;
-    }
-    ['cusName', 'cusPhone', 'cusEmail', 'streetAddress'].forEach(id => {
+    await prefillCheckoutFromAccount();
+    ['cusName', 'cusPhone', 'cusEmail', 'streetAddress', 'relName', 'relPhone', 'relStreetAddress'].forEach(id => {
         document.getElementById(id)?.addEventListener('input', () => {
             updateBankTransferNote();
             updatePaymentMethodLockState();
@@ -688,6 +888,8 @@ document.addEventListener('DOMContentLoaded', async function () {
     });
     provinceSelect?.addEventListener('change', updatePaymentMethodLockState);
     wardSelect?.addEventListener('change', updatePaymentMethodLockState);
+    relProvinceSelect?.addEventListener('change', updatePaymentMethodLockState);
+    relWardSelect?.addEventListener('change', updatePaymentMethodLockState);
     updateBankTransferNote();
     updatePaymentMethodLockState();
 });
@@ -698,53 +900,73 @@ function submitOrder(skipBankModal = false) {
         showCheckoutError('Giỏ hàng đang trống, vui lòng chọn sản phẩm trước khi đặt hàng.');
         return;
     }
-    const customerName = document.getElementById('cusName').value.trim();
-    const phone = document.getElementById('cusPhone').value.trim();
-    const email = document.getElementById('cusEmail').value.trim();
-    const provinceOpt = provinceSelect.options[provinceSelect.selectedIndex];
-    const wardOpt = wardSelect.options[wardSelect.selectedIndex];
-    const street = document.getElementById('streetAddress').value.trim();
-    const orderNote = document.getElementById('orderNote').value.trim();
+    const isRelative = isRelativeDeliveryMode();
+    const rawOrderNote = document.getElementById('orderNote').value.trim();
+    let customerName = '';
+    let phone = '';
+    let email = (getCurrentUserEmail() || document.getElementById('cusEmail')?.value || '').trim();
+    let fullAddress = '';
+    let orderNote = rawOrderNote;
 
-    if (customerName.length < 2) {
-        showCheckoutError('Vui lòng nhập họ và tên người nhận.');
-        return;
-    }
-    if (!isValidVietnamPhone10(phone)) {
-        showCheckoutError('Vui lòng nhập đủ 10 số.');
-        return;
-    }
-    if (!isValidEmailStrict(email)) {
-        showCheckoutError('Vui lòng nhập email hợp lệ.');
-        return;
-    }
-    if (!provinceSelect.value || !wardSelect.value || !street) {
-        showCheckoutError('Vui lòng chọn đầy đủ Tỉnh/Thành phố, Phường/Xã và nhập địa chỉ chi tiết.');
-        return;
-    }
+    if (isRelative) {
+        customerName = (document.getElementById('relName')?.value || '').trim();
+        phone = (document.getElementById('relPhone')?.value || '').trim();
+        const rStreet = (document.getElementById('relStreetAddress')?.value || '').trim();
 
-    if (document.getElementById('saveAddressCheck').checked) {
-        const saved = getSavedAddressesForAccount();
-        const label = document.getElementById('addressLabel').value.trim() || `Địa chỉ ${saved.length + 1}`;
-        const newAddr = {
-            label,
-            name: customerName,
-            phone,
-            email,
-            provinceCode: provinceSelect.value,
-            provinceName: provinceOpt.textContent,
-            wardCode: wardSelect.value,
-            wardName: wardOpt.textContent,
-            street
-        };
-        const duplicate = saved.some(a => a.phone === phone && a.street === street && a.wardCode === wardSelect.value);
-        if (!duplicate) {
-            saved.unshift(newAddr);
-            saveAddressesForAccount(saved);
+        if (customerName.length < 2) {
+            showCheckoutError('Vui lòng nhập họ và tên người thân nhận hàng.');
+            return;
+        }
+        if (!isValidVietnamPhone10(phone)) {
+            showCheckoutError('Vui lòng nhập số điện thoại người thân hợp lệ (đủ 10 số).');
+            return;
+        }
+        if (!locState.rel.provinceCode || !locState.rel.wardCode || !rStreet) {
+            showCheckoutError('Vui lòng chọn đầy đủ Tỉnh/Thành phố, Phường/Xã và địa chỉ chi tiết của người thân.');
+            return;
+        }
+        fullAddress = `${rStreet}, ${locState.rel.wardName}, ${locState.rel.provinceName}`;
+        const giftPrefix = '[Đơn gửi cho người thân]';
+        orderNote = rawOrderNote ? `${giftPrefix} ${rawOrderNote}` : giftPrefix;
+    } else {
+        customerName = document.getElementById('cusName').value.trim();
+        phone = document.getElementById('cusPhone').value.trim();
+        email = document.getElementById('cusEmail').value.trim();
+        const street = document.getElementById('streetAddress').value.trim();
+
+        if (customerName.length < 2) {
+            showCheckoutError('Vui lòng nhập họ và tên người nhận.');
+            return;
+        }
+        if (!isValidVietnamPhone10(phone)) {
+            showCheckoutError('Vui lòng nhập số điện thoại hợp lệ (10 số, bắt đầu bằng 0).');
+            return;
+        }
+        if (!isValidEmailStrict(email)) {
+            showCheckoutError('Vui lòng nhập email hợp lệ.');
+            return;
+        }
+        if (!locState.self.provinceCode || !locState.self.wardCode || !street) {
+            showCheckoutError('Vui lòng chọn đầy đủ Tỉnh/Thành phố, Phường/Xã và nhập địa chỉ chi tiết.');
+            return;
+        }
+        fullAddress = `${street}, ${locState.self.wardName}, ${locState.self.provinceName}`;
+
+        // Đồng bộ bổ sung thông tin vào hồ sơ tài khoản nếu tài khoản cũ chưa có sẵn địa chỉ/SĐT
+        const users = JSON.parse(localStorage.getItem('usersList')) || [];
+        const accEmail = (getCurrentUserEmail() || email).toLowerCase();
+        const uIdx = users.findIndex(u => (u.email || '').toLowerCase() === accEmail);
+        if (uIdx !== -1 && (!users[uIdx].phone || !users[uIdx].street || !users[uIdx].provinceCode)) {
+            users[uIdx].phone = phone;
+            users[uIdx].provinceCode = locState.self.provinceCode;
+            users[uIdx].provinceName = locState.self.provinceName;
+            users[uIdx].wardCode = locState.self.wardCode;
+            users[uIdx].wardName = locState.self.wardName;
+            users[uIdx].street = street;
+            users[uIdx].address = fullAddress;
+            localStorage.setItem('usersList', JSON.stringify(users));
         }
     }
-
-    const fullAddress = `${street}, ${wardOpt.textContent}, ${provinceOpt.textContent}`;
 
     let inventory = initInventoryCommon();
     for (const item of cartItems) {
@@ -767,7 +989,8 @@ function submitOrder(skipBankModal = false) {
         fullAddress,
         orderNote,
         isCod,
-        transferNote
+        transferNote,
+        isGiftForRelative: isRelative
     };
 
     if (isCod || skipBankModal) {
@@ -846,6 +1069,10 @@ function finalizeOrderSubmission(payload) {
     const paymentMethod = isCod ? 'Thanh toán khi nhận hàng (COD)' : 'Chuyển khoản ngân hàng';
     const nowStr = new Date().toLocaleString('vi-VN');
     const rawOrderCode = getUniqueTransferContent();
+    const appliedRawCode = getAppliedVoucherCode();
+    const baseShipAtSubmit = (subTotal > 0 && subTotal < 500000) ? 30000 : 0;
+    const verifiedVoucher = appliedRawCode ? evaluateVoucher(appliedRawCode, subTotal, baseShipAtSubmit) : null;
+    const validVoucherCode = (verifiedVoucher && verifiedVoucher.valid) ? appliedRawCode : '';
     let orderData = {
         orderCode: rawOrderCode,
         userEmail: getCurrentUserEmail() || email.toLowerCase(),
@@ -854,7 +1081,7 @@ function finalizeOrderSubmission(payload) {
         email: email,
         address: fullAddress,
         note: orderNote,
-        voucherCode: getAppliedVoucherCode(),
+        voucherCode: validVoucherCode,
         transferNote: isCod ? '' : rawOrderCode,
         items: cartItems,
         productName: productNames.join(', '),

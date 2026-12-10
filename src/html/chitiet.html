@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chi Tiết Sản Phẩm - An Tâm Mart</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/giaodien.css">
-    <link rel="stylesheet" href="../css/chitiet.css">
+    <link rel="stylesheet" href="../css/giaodien.css?v=20261211q">
+    <link rel="stylesheet" href="../css/chitiet.css?v=20261211q">
 </head>
 <body>
     <div class="sticky-top shadow-sm">
@@ -53,89 +53,118 @@
             </ol>
         </nav>
 
-        <div class="bg-white p-4 rounded border mb-4">
-            <div class="row g-4">
-                <div class="col-lg-5 text-center">
-                    <div class="detail-main-img-box mb-3 position-relative">
+        <div class="bg-white p-4 rounded-4 border mb-4">
+            <div class="row g-4 align-items-stretch">
+                <div class="col-lg-5 d-flex">
+                    <div class="detail-main-img-box detail-img-stretch position-relative w-100">
                         <span id="detailDiscountBadge" class="discount-badge" style="display: none;"></span>
-                        <img src="" class="img-fluid rounded" alt="Sản phẩm" id="mainImg" style="max-height: 360px; object-fit: contain;">
+                        <img src="" class="img-fluid rounded" alt="Sản phẩm" id="mainImg" style="max-height: 430px; object-fit: contain;">
                     </div>
                 </div>
 
-                <div class="col-lg-7">
-                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                        <h2 class="fw-bold m-0" id="prodName">Sản phẩm</h2>
-                        <button type="button" id="btnDetailFav" class="btn btn-outline-danger btn-sm rounded-pill px-3 text-nowrap" onclick="handleDetailFavorite()">&hearts; Yêu thích</button>
-                    </div>
-                    <div class="d-flex flex-wrap align-items-center gap-2 small text-muted mb-3">
-                        <span id="detailRatingSummary"></span>
-                        <span>|</span>
-                        <span>Thương hiệu: <strong class="text-dark" id="prodBrand">Chính hãng</strong></span>
-                        <span>|</span>
-                        <span>Mã: <strong class="text-dark" id="prodId">SP01</strong></span>
-                        <span>|</span>
-                        <span>Tình trạng: <span class="text-success fw-bold" id="prodStockStatus">Còn hàng</span></span>
-                    </div>
+                <div class="col-lg-7 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <h2 class="fw-bold m-0 fs-4" id="prodName" style="line-height: 1.35;">Sản phẩm</h2>
+                            <button type="button" id="btnDetailFav" class="btn btn-outline-danger btn-sm rounded-pill px-3 text-nowrap" onclick="handleDetailFavorite()">&hearts; Yêu thích</button>
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center gap-2 small text-muted mb-3">
+                            <span id="detailRatingSummary"></span>
+                            <span>|</span>
+                            <span>Thương hiệu: <strong class="text-dark" id="prodBrand">Chính hãng</strong></span>
+                            <span>|</span>
+                            <span>Mã: <strong class="text-dark" id="prodId">SP01</strong></span>
+                            <span>|</span>
+                            <span>Tình trạng: <span class="text-success fw-bold" id="prodStockStatus">Còn hàng</span></span>
+                        </div>
 
-                    <div class="p-3 bg-light rounded mb-3 border d-flex flex-wrap align-items-baseline gap-2">
-                        <span class="product-price-main fs-2 text-danger fw-bold" id="prodPrice">0<u>đ</u></span>
-                        <span class="price-original fs-5" id="prodOriginalPrice" style="display: none;"></span>
-                        <span class="badge bg-danger ms-1" id="prodSaveBadge" style="display: none;"></span>
-                    </div>
+                        <div class="p-3 bg-light rounded-3 mb-3 border d-flex flex-wrap align-items-baseline gap-2">
+                            <span class="product-price-main fs-2 text-danger fw-bold" id="prodPrice">0<u>đ</u></span>
+                            <span class="price-original fs-5" id="prodOriginalPrice" style="display: none;"></span>
+                            <span class="badge bg-danger ms-1" id="prodSaveBadge" style="display: none;"></span>
+                        </div>
 
-                    <p class="text-secondary small mb-3" id="prodDesc"></p>
+                        <p class="text-secondary small mb-3" id="prodDesc" style="line-height: 1.65;"></p>
 
-                    <!-- MÃ GIẢM GIÁ ÁP DỤNG CHO SẢN PHẨM (1 HÀNG GỌN KIỂU SHOPEE / LONG CHÂU) -->
-                    <div class="mb-3 d-flex flex-wrap align-items-center gap-2">
-                        <span class="small fw-bold text-dark text-nowrap">Mã giảm giá:</span>
-                        <div class="detail-voucher-strip flex-grow-1" id="detailVouchersList"></div>
+                        <div id="detailVouchersList" class="detail-voucher-box mb-3"></div>
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label fw-bold small">Số lượng:</label>
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="input-group" style="max-width: 140px;">
-                                <button class="btn btn-outline-secondary btn-sm" type="button" id="btnMinus">-</button>
-                                <input type="text" class="form-control form-control-sm text-center" value="1" id="inputQty" readonly>
-                                <button class="btn btn-outline-secondary btn-sm" type="button" id="btnPlus">+</button>
+                    <div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Số lượng:</label>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="input-group" style="max-width: 140px;">
+                                    <button class="btn btn-outline-secondary btn-sm" type="button" id="btnMinus">-</button>
+                                    <input type="text" class="form-control form-control-sm text-center" value="1" id="inputQty" readonly>
+                                    <button class="btn btn-outline-secondary btn-sm" type="button" id="btnPlus">+</button>
+                                </div>
+                                <span class="small text-muted" id="stockHint">Còn 0 sản phẩm trong kho</span>
                             </div>
-                            <span class="small text-muted" id="stockHint">Còn 0 sản phẩm trong kho</span>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-outline-success btn-lg px-4 flex-fill fs-6 fw-bold" id="btnAddToCart">Thêm vào giỏ</button>
+                            <button type="button" class="btn btn-success btn-lg px-4 flex-fill fs-6 fw-bold text-center" id="btnBuyNow">Mua ngay</button>
                         </div>
                     </div>
+                </div>
+            </div>
 
-                    <div class="d-flex gap-2 my-4">
-                        <button type="button" class="btn btn-outline-success btn-lg px-4 flex-fill fs-6 fw-bold" id="btnAddToCart">THÊM VÀO GIỎ</button>
-                        <button type="button" class="btn btn-success btn-lg px-4 flex-fill fs-6 fw-bold text-center" id="btnBuyNow">MUA NGAY</button>
+            <div class="detail-trust-bar border-top pt-3 mt-4">
+                <div class="detail-trust-item">
+                    <span class="detail-trust-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                    </span>
+                    <div>
+                        <div class="detail-trust-title">Chính hãng 100%</div>
+                        <div class="detail-trust-sub">Đủ tem nhãn, hóa đơn</div>
                     </div>
-
-                    <div class="p-3 rounded-3 border bg-light mt-3">
-                        <div class="small fw-bold text-success mb-2" id="dosageScheduleHeading">Hướng Dẫn Sử Dụng Từ Nhà Sản Xuất</div>
-                        <div class="row g-2 small" id="dosageScheduleBox"></div>
+                </div>
+                <div class="detail-trust-item">
+                    <span class="detail-trust-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                    </span>
+                    <div>
+                        <div class="detail-trust-title">Freeship từ 500K</div>
+                        <div class="detail-trust-sub">Giao nhanh 1–4 ngày</div>
+                    </div>
+                </div>
+                <div class="detail-trust-item">
+                    <span class="detail-trust-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                    </span>
+                    <div>
+                        <div class="detail-trust-title">Đổi trả 7 ngày</div>
+                        <div class="detail-trust-sub">Hỗ trợ đồng kiểm hàng</div>
+                    </div>
+                </div>
+                <div class="detail-trust-item">
+                    <span class="detail-trust-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    </span>
+                    <div>
+                        <div class="detail-trust-title">Hỗ trợ tư vấn</div>
+                        <div class="detail-trust-sub">Hotline 0914 636 372</div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- THÔNG TIN CHI TIẾT SẢN PHẨM DẠNG TAB -->
-        <section class="bg-white p-4 rounded border mb-4">
-            <ul class="nav nav-tabs mb-3" id="prodInfoTabs" role="tablist">
+        <section class="bg-white p-4 rounded-4 border mb-4">
+            <ul class="nav nav-tabs mb-4" id="prodInfoTabs" role="tablist">
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link active fw-semibold text-success" data-bs-toggle="tab" data-bs-target="#tabDesc" type="button">Thông tin chi tiết</button>
+                    <button class="nav-link active fw-semibold text-success" data-bs-toggle="tab" data-bs-target="#tabDesc" type="button">Thông tin sản phẩm</button>
                 </li>
                 <li class="nav-item" role="presentation">
                     <button class="nav-link fw-semibold text-success" data-bs-toggle="tab" data-bs-target="#tabStorage" type="button">Hướng dẫn bảo quản</button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link fw-semibold text-success" data-bs-toggle="tab" data-bs-target="#tabPolicy" type="button">Chính sách đổi trả</button>
+                    <button class="nav-link fw-semibold text-success" data-bs-toggle="tab" data-bs-target="#tabPolicy" type="button">Giao hàng &amp; đổi trả</button>
                 </li>
             </ul>
-            <div class="tab-content small text-secondary">
+            <div class="tab-content text-secondary">
                 <div class="tab-pane fade show active" id="tabDesc">
-                    <p class="mb-3 text-dark" id="tabProdDesc" style="font-size: 0.95rem; line-height: 1.65;"></p>
-                    <div id="prodFullSpecs" class="mb-3"></div>
-                    <div class="p-3 rounded bg-light border text-dark">
-                        <strong>Lưu ý quan trọng:</strong> Thực phẩm bảo vệ sức khỏe không phải là thuốc và không có tác dụng thay thế thuốc chữa bệnh. Không dùng cho người mẫn cảm với bất kỳ thành phần nào của sản phẩm.
-                    </div>
+                    <div id="prodFullSpecs"></div>
                 </div>
                 <div class="tab-pane fade" id="tabStorage">
                     <div id="tabStorageContent"></div>
@@ -146,8 +175,7 @@
             </div>
         </section>
 
-        <!-- KHU VỰC ĐÁNH GIÁ SẢN PHẨM (CHỈ KHÁCH ĐÃ MUA MỚI ĐƯỢC ĐÁNH GIÁ) -->
-        <section class="bg-white p-4 rounded border mb-4">
+        <section class="bg-white p-4 rounded-4 border mb-4">
             <h4 class="fw-bold text-success border-bottom pb-2 mb-4">Đánh Giá Sản Phẩm</h4>
             <div class="row g-4">
                 <div class="col-lg-5">
@@ -166,10 +194,9 @@
             </div>
         </section>
 
-        <!-- SẢN PHẨM LIÊN QUAN -->
         <section class="mb-4">
             <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
-                <h4 class="fw-bold text-success m-0">SẢN PHẨM LIÊN QUAN</h4>
+                <h4 class="fw-bold text-dark m-0">Sản phẩm liên quan</h4>
                 <a href="sanpham.html" class="text-success text-decoration-none small fw-semibold">Xem tất cả &rarr;</a>
             </div>
             <div class="row g-3" id="relatedProductsGrid"></div>
@@ -203,8 +230,8 @@
     <footer></footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../js/dulieu-sanpham.js"></script>
-    <script src="../js/dungchung.js"></script>
-    <script src="../js/chitiet.js"></script>
+    <script src="../js/dulieu-sanpham.js?v=20261211q"></script>
+    <script src="../js/dungchung.js?v=20261211q"></script>
+    <script src="../js/chitiet.js?v=20261211q"></script>
 </body>
 </html>

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Giỏ Hàng - An Tâm Mart</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/giaodien.css">
+    <link rel="stylesheet" href="../css/giaodien.css?v=20261211q">
 </head>
 <body>
     <div class="sticky-top shadow-sm">
@@ -44,7 +44,7 @@
     </div>
 
     <main class="container my-4">
-        <h4 class="border-bottom pb-2 mb-4 text-success fw-bold">GIỎ HÀNG CỦA BẠN</h4>
+        <h4 class="border-bottom pb-2 mb-4 text-dark fw-bold">Giỏ hàng của bạn</h4>
 
         <div class="row g-4" id="cartContainer">
             <div class="col-lg-8">
@@ -69,10 +69,9 @@
             </div>
 
             <div class="col-lg-4">
-                <div class="bg-white p-3 rounded border">
-                    <h5 class="fw-bold border-bottom pb-2 mb-3">TÓM TẮT ĐƠN HÀNG</h5>
+                <div class="bg-white p-3 rounded-3 border">
+                    <h5 class="fw-bold border-bottom pb-2 mb-3">Tóm tắt đơn hàng</h5>
 
-                    <!-- MÃ GIẢM GIÁ (KHO VOUCHER KIỂU SHOPEE / LONG CHÂU) -->
                     <div class="mb-3" id="cartVoucherBox"></div>
 
                     <div class="d-flex justify-content-between mb-2">
@@ -80,7 +79,7 @@
                         <span class="fw-bold" id="subTotal">0<u>đ</u></span>
                     </div>
                     <div class="d-flex justify-content-between mb-2" id="discountRow" style="display: none;">
-                        <span>Giảm giá voucher:</span>
+                        <span>Giảm giá:</span>
                         <span class="fw-bold text-success" id="cartDiscountAmount">-0<u>đ</u></span>
                     </div>
                     <div class="d-flex justify-content-between mb-2">
@@ -98,7 +97,7 @@
                         <span class="fw-bold">Tổng cộng:</span>
                         <span class="fw-bold text-danger" id="finalTotal">0<u>đ</u></span>
                     </div>
-                    <a href="thanhtoan.html" class="btn btn-success w-100 py-2 fs-6 fw-bold text-center" id="btnCheckout">TIẾN HÀNH THANH TOÁN</a>
+                    <a href="thanhtoan.html" class="btn btn-success w-100 py-2 fs-6 fw-bold text-center" id="btnCheckout">Tiến hành thanh toán</a>
                 </div>
             </div>
         </div>
@@ -130,8 +129,8 @@
     <footer></footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../js/dulieu-sanpham.js"></script>
-    <script src="../js/dungchung.js"></script>
-    <script src="../js/giohang.js"></script>
+    <script src="../js/dulieu-sanpham.js?v=20261211q"></script>
+    <script src="../js/dungchung.js?v=20261211q"></script>
+    <script src="../js/giohang.js?v=20261211q"></script>
 </body>
 </html>

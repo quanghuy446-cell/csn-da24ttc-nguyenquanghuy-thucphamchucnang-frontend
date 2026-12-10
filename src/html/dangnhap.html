@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Đăng Nhập Tài Khoản - An Tâm Mart</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/giaodien.css">
-    <link rel="stylesheet" href="../css/dangnhap.css">
+    <link rel="stylesheet" href="../css/giaodien.css?v=20261211q">
+    <link rel="stylesheet" href="../css/dangnhap.css?v=20261211q">
 </head>
 <body>
 
@@ -62,7 +62,6 @@
             <!-- 1B. KHUNG ĐĂNG NHẬP RIÊNG CHO QUẢN TRỊ VIÊN (ADMIN) -->
             <div id="adminLoginSection" style="display: none;">
                 <div class="text-center mb-4">
-                    <span class="badge rounded-pill px-3 py-2 mb-2" style="background: #0f172a; color: #f3d27a; font-size: 0.72rem; letter-spacing: 0.04em;">CỔNG QUẢN TRỊ HỆ THỐNG</span>
                     <h2 class="fw-bold mb-1 text-dark" style="font-size: 1.55rem;">ĐĂNG NHẬP QUẢN TRỊ</h2>
                     <p class="text-muted small m-0">Khu vực dành riêng cho Quản trị viên An Tâm Mart</p>
                 </div>
@@ -100,31 +99,63 @@
                 </div>
 
                 <form onsubmit="handleRegister(event)" novalidate>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold small text-dark">Họ và tên <span class="text-danger">*</span></label>
-                        <input type="text" id="regName" class="form-control" placeholder="Nhập họ và tên đầy đủ" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold small text-dark">Email <span class="text-danger">*</span></label>
-                        <input type="email" id="regEmail" class="form-control" placeholder="Nhập địa chỉ email" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold small text-dark">Mật khẩu <span class="text-danger">*</span></label>
-                        <div class="input-group">
-                            <input type="password" id="regPass" class="form-control" placeholder="Tối thiểu 6 ký tự" required>
-                            <button type="button" class="btn btn-outline-secondary btn-eye" onclick="togglePassVisibility('regPass', this)" aria-label="Hiện hoặc ẩn mật khẩu"></button>
+                    <div class="ck-field-stack">
+                        <div>
+                            <label for="regName" class="form-label fw-semibold small text-dark mb-1">Họ và tên <span class="text-danger">*</span></label>
+                            <input type="text" id="regName" class="ck-input" placeholder="Nhập họ và tên" required>
                         </div>
-                        <div class="form-text text-muted" style="font-size: 11px;">Bắt buộc từ 6 ký tự trở lên.</div>
-                    </div>
-                    <div class="mb-4">
-                        <label class="form-label fw-semibold small text-dark">Xác nhận mật khẩu <span class="text-danger">*</span></label>
-                        <div class="input-group">
-                            <input type="password" id="regConfirmPass" class="form-control" placeholder="Nhập lại mật khẩu" required>
-                            <button type="button" class="btn btn-outline-secondary btn-eye" onclick="togglePassVisibility('regConfirmPass', this)" aria-label="Hiện hoặc ẩn mật khẩu"></button>
+                        <div>
+                            <label for="regPhone" class="form-label fw-semibold small text-dark mb-1">Số điện thoại <span class="text-danger">*</span></label>
+                            <input type="tel" id="regPhone" class="ck-input" placeholder="Nhập số điện thoại" maxlength="10" required>
+                        </div>
+                        <div>
+                            <label for="regEmail" class="form-label fw-semibold small text-dark mb-1">Email <span class="text-danger">*</span></label>
+                            <input type="email" id="regEmail" class="ck-input" placeholder="Nhập email" required>
+                        </div>
+                        <div>
+                            <label for="regStreetAddress" class="form-label fw-semibold small text-dark mb-1">Địa chỉ <span class="text-danger">*</span></label>
+                            <input type="text" id="regStreetAddress" class="ck-input" placeholder="Số nhà, tên đường" required>
+                        </div>
+
+                        <!-- BỘ CHỌN TỈNH/TP & PHƯỜNG/XÃ 2 TAB GIỐNG TRANG THANH TOÁN -->
+                        <div>
+                            <label class="form-label fw-semibold small text-dark mb-1">Tỉnh / Thành phố, Phường / Xã <span class="text-danger">*</span></label>
+                            <div class="ck-loc-wrap" id="regLocWrap">
+                                <button type="button" class="ck-loc-trigger is-placeholder" id="regLocTrigger" onclick="toggleRegLocPanel()">
+                                    <span id="regLocText" class="text-truncate">Tỉnh/TP, Phường/Xã</span>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                                </button>
+                                <div class="ck-loc-panel" id="regLocPanel">
+                                    <div class="ck-loc-tabs">
+                                        <button type="button" class="ck-loc-tab active" id="regTabProvince" onclick="switchRegLocTab('province')">Tỉnh / TP</button>
+                                        <button type="button" class="ck-loc-tab" id="regTabWard" onclick="switchRegLocTab('ward')" disabled>Phường / Xã</button>
+                                    </div>
+                                    <div class="ck-loc-search">
+                                        <input type="text" id="regLocSearch" placeholder="Tìm nhanh Tỉnh/TP hoặc Phường/Xã..." oninput="renderRegLocList(this.value)" autocomplete="off">
+                                    </div>
+                                    <div class="ck-loc-list" id="regLocList"></div>
+                                </div>
+                            </div>
+                            <div id="regApiError" class="text-danger small mt-1" style="display: none;"></div>
+                        </div>
+
+                        <div>
+                            <label for="regPass" class="form-label fw-semibold small text-dark mb-1">Mật khẩu <span class="text-danger">*</span></label>
+                            <div class="reg-pass-wrap">
+                                <input type="password" id="regPass" class="ck-input" placeholder="Tối thiểu 6 ký tự" required>
+                                <button type="button" class="reg-pass-eye btn-eye" onclick="togglePassVisibility('regPass', this)" aria-label="Hiện hoặc ẩn mật khẩu"></button>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="regConfirmPass" class="form-label fw-semibold small text-dark mb-1">Xác nhận mật khẩu <span class="text-danger">*</span></label>
+                            <div class="reg-pass-wrap">
+                                <input type="password" id="regConfirmPass" class="ck-input" placeholder="Nhập lại mật khẩu" required>
+                                <button type="button" class="reg-pass-eye btn-eye" onclick="togglePassVisibility('regConfirmPass', this)" aria-label="Hiện hoặc ẩn mật khẩu"></button>
+                            </div>
                         </div>
                     </div>
 
-                    <button type="submit" class="btn btn-success w-100 py-2 fs-6 fw-bold">Tạo tài khoản</button>
+                    <button type="submit" class="ck-submit-btn mt-4">Tạo tài khoản</button>
                 </form>
             </div>
 
@@ -224,7 +255,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <script src="../js/cauhinh-email.js"></script>
     <script src="../js/dulieu-sanpham.js"></script>
-    <script src="../js/dungchung.js"></script>
-    <script src="../js/dangnhap.js"></script>
+    <script src="../js/dungchung.js?v=20261211q"></script>
+    <script src="../js/dangnhap.js?v=20261211r"></script>
 </body>
 </html>

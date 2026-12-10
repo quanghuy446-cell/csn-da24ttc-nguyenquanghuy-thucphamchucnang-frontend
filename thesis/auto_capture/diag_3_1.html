@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><style>
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+body{margin:0;background:#fff;padding:28px 32px;width:1200px;height:640px;}
+.title{text-align:center;font-size:20px;font-weight:800;color:#0f4c3a;margin-bottom:18px;letter-spacing:-0.01em;}
+.root-wrap{display:flex;justify-content:center;margin-bottom:26px;}
+.root-box{background:#0f4c3a;color:#fff;padding:14px 30px;border-radius:12px;text-align:center;box-shadow:0 6px 16px rgba(15,76,58,0.18);}
+.root-box .t{font-weight:800;font-size:17px;}
+.root-box .s{font-size:12px;opacity:.88;margin-top:2px;}
+.connector-h{height:2px;background:#0f4c3a;margin:0 12.5%;}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+.col{position:relative;padding-top:18px;}
+.col::before{content:'';position:absolute;top:0;left:50%;width:2px;height:18px;background:#0f4c3a;}
+.grp{border:1.5px solid #cbd5e1;border-radius:12px;overflow:hidden;background:#f8fbfa;height:100%;}
+.grp-h{padding:10px 12px;font-weight:700;font-size:13.5px;color:#fff;text-align:center;}
+.g1 .grp-h{background:#157347;} .g2 .grp-h{background:#0d6efd;} .g3 .grp-h{background:#6f42c1;} .g4 .grp-h{background:#b45309;}
+.grp-b{padding:12px;display:flex;flex-direction:column;gap:8px;}
+.node{background:#fff;border:1px solid #d7e2de;border-radius:8px;padding:8px 10px;}
+.node .fn{font-weight:700;font-size:12.5px;color:#0f4c3a;font-family:ui-monospace,Menlo,monospace;}
+.node .desc{font-size:11.5px;color:#475569;margin-top:2px;}
+.footer-note{margin-top:16px;text-align:center;font-size:12px;color:#475569;background:#f1f5f4;padding:8px 14px;border-radius:8px;}
+</style></head><body>
+<div class="title">SƠ ĐỒ CẤU TRÚC ĐIỀU HƯỚNG VÀ LIÊN KẾT 17 TRANG — AN TÂM MART</div>
+<div class="root-wrap"><div class="root-box"><div class="t">Trang chủ (index.html)</div><div class="s">Thanh điều hướng cố định · Trình đơn 11 danh mục · Tìm kiếm gợi ý · Dự toán liệu trình</div></div></div>
+<div class="connector-h"></div>
+<div class="cols">
+  <div class="col"><div class="grp g1"><div class="grp-h">Nhóm Duyệt &amp; Xem Sản Phẩm (3 trang)</div><div class="grp-b">
+    <div class="node"><div class="fn">danhmuc.html</div><div class="desc">Tổng hợp 11 danh mục sức khỏe</div></div>
+    <div class="node"><div class="fn">sanpham.html</div><div class="desc">Lọc danh mục, giá, thương hiệu, tìm kiếm</div></div>
+    <div class="node"><div class="fn">chitiet.html</div><div class="desc">Chi tiết SP, thành phần, đánh giá xác thực</div></div>
+  </div></div></div>
+  <div class="col"><div class="grp g2"><div class="grp-h">Nhóm Mua Sắm &amp; Tài Khoản (5 trang)</div><div class="grp-b">
+    <div class="node"><div class="fn">dangnhap.html</div><div class="desc">Đăng nhập, Đăng ký, Quên mật khẩu, Quản trị</div></div>
+    <div class="node"><div class="fn">yeuthich.html</div><div class="desc">Danh sách sản phẩm yêu thích</div></div>
+    <div class="node"><div class="fn">giohang.html</div><div class="desc">Giỏ hàng, kiểm tra tồn kho, 5 mã giảm giá</div></div>
+    <div class="node"><div class="fn">thanhtoan.html</div><div class="desc">Địa chỉ Provinces API v2, COD &amp; VietQR payOS</div></div>
+    <div class="node"><div class="fn">donhang.html</div><div class="desc">Lịch sử đơn, theo dõi tiến trình, hủy/trả</div></div>
+  </div></div></div>
+  <div class="col"><div class="grp g3"><div class="grp-h">Nhóm Thông Tin &amp; Chính Sách (7 trang)</div><div class="grp-b">
+    <div class="node"><div class="fn">gioithieu.html</div><div class="desc">Giới thiệu cửa hàng An Tâm Mart</div></div>
+    <div class="node"><div class="fn">lienhe.html</div><div class="desc">Biểu mẫu tư vấn, bản đồ chỉ đường</div></div>
+    <div class="node"><div class="fn">chinhsach.html</div><div class="desc">Tổng hợp quy định và chính sách chung</div></div>
+    <div class="node"><div class="fn">chinhsach-doitra.html · vanchuyen.html</div><div class="desc">Chính sách đổi trả &amp; vận chuyển</div></div>
+    <div class="node"><div class="fn">chinhsach-thanhtoan.html · baomat.html</div><div class="desc">Hướng dẫn thanh toán &amp; bảo mật thông tin</div></div>
+  </div></div></div>
+  <div class="col"><div class="grp g4"><div class="grp-h">Nhóm Quản Trị Hệ Thống (1 trang)</div><div class="grp-b">
+    <div class="node"><div class="fn">quantri.html</div><div class="desc">Tách riêng thanh bên 7 mục (yêu cầu quyền Admin)</div></div>
+    <div class="node"><div class="fn">#dashboard · #products · #addProduct</div><div class="desc">5 thẻ KPI, 4 biểu đồ Chart.js, kho hàng &amp; thêm SP</div></div>
+    <div class="node"><div class="fn">#orders · #users · #reviews · #contacts</div><div class="desc">Đơn hàng, khách hàng, đánh giá &amp; liên hệ</div></div>
+  </div></div></div>
+</div>
+<div class="footer-note">Tất cả 16 trang bán hàng dùng chung thanh điều hướng, chân trang và hộp thoại hỗ trợ tạo tự động bởi <strong>src/js/dungchung.js</strong>; trang <strong>quantri.html</strong> tách riêng bố cục thanh bên.</div>
+</body></html>

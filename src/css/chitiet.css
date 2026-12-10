@@ -9,3 +9,219 @@
 .star-picker button.active {
     color: #f59e0b;
 }
+
+/* Khung ảnh sản phẩm co giãn vừa khít chiều cao cột phải */
+.detail-img-stretch {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 420px;
+    height: 100%;
+    padding: 20px;
+}
+
+/* Hàng cam kết 4 cột ngang phía dưới */
+.detail-trust-bar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+.detail-trust-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+.detail-trust-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: #ecfdf5;
+    color: #0f4c3a;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.detail-trust-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.25;
+}
+.detail-trust-sub {
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 2px;
+    line-height: 1.3;
+}
+
+/* Khối mã giảm giá gọn trên trang chi tiết */
+.detail-voucher-box {
+    border: 1px solid #d1fae5;
+    background: #f6fdf9;
+    border-radius: 10px;
+    padding: 9px 12px;
+}
+.detail-voucher-best-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+.detail-voucher-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.detail-voucher-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #ffffff;
+    border: 1px dashed #94a3b8;
+    border-radius: 7px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.detail-voucher-chip:hover {
+    border-color: #0f4c3a;
+    background: #f0fdf4;
+}
+.detail-voucher-chip.is-active {
+    border-style: solid;
+    border-color: #0f4c3a;
+    background: #ecfdf5;
+}
+.detail-voucher-chip.is-locked {
+    opacity: 0.68;
+    background: #f8fafc;
+}
+.detail-voucher-chip-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 700;
+    color: #0f4c3a;
+}
+.detail-voucher-chip-val {
+    font-weight: 600;
+    color: #0f172a;
+}
+
+/* Nội dung tab thông tin chi tiết - bố cục phẳng, dễ đọc */
+.spec-section-block {
+    padding: 18px 0;
+    border-bottom: 1px solid #edf2f0;
+}
+.spec-section-block:first-child {
+    padding-top: 2px;
+}
+.spec-section-block:last-child {
+    border-bottom: none;
+    padding-bottom: 4px;
+}
+.spec-section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f4c3a;
+    margin-bottom: 10px;
+}
+.spec-kv-table {
+    font-size: 0.9rem;
+    margin-bottom: 0;
+}
+.spec-kv-table th {
+    width: 210px;
+    color: #475569;
+    font-weight: 600;
+    background: #f8faf9;
+    padding: 9px 14px;
+    border-color: #e6eeea;
+}
+.spec-kv-table td {
+    color: #0f172a;
+    padding: 9px 14px;
+    border-color: #e6eeea;
+}
+.spec-ing-table {
+    font-size: 0.89rem;
+    margin-bottom: 0;
+}
+.spec-ing-table thead th {
+    background: #f4f8f6;
+    color: #0f4c3a;
+    font-weight: 700;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    padding: 8px 14px;
+    border-color: #e6eeea;
+}
+.spec-ing-table td {
+    padding: 8px 14px;
+    border-color: #edf2f0;
+    color: #1e293b;
+    vertical-align: top;
+}
+.spec-ing-table td.ing-amount {
+    width: 190px;
+    font-weight: 600;
+    color: #0f172a;
+    white-space: nowrap;
+}
+.spec-clean-list {
+    margin: 0;
+    padding-left: 1.2rem;
+    color: #1e293b;
+    font-size: 0.92rem;
+    line-height: 1.75;
+}
+.spec-clean-list li {
+    margin-bottom: 6px;
+}
+.spec-clean-list li:last-child {
+    margin-bottom: 0;
+}
+.spec-note-callout {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-left: 3px solid #d97706;
+    border-radius: 10px;
+    padding: 12px 15px;
+    font-size: 0.87rem;
+    color: #334155;
+    line-height: 1.65;
+}
+.spec-policy-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+}
+@media (max-width: 991.98px) {
+    .detail-trust-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .detail-img-stretch {
+        min-height: 320px;
+    }
+}
+@media (max-width: 767.98px) {
+    .detail-trust-bar,
+    .spec-policy-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+    .spec-kv-table th {
+        width: 135px;
+    }
+    .spec-ing-table td.ing-amount {
+        width: auto;
+        white-space: normal;
+    }
+}

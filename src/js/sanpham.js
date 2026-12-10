@@ -46,6 +46,10 @@ function onPresetPriceChange() {
 function applyCustomPriceRange() {
     const minVal = parseInt(document.getElementById('filterMinPrice').value);
     const maxVal = parseInt(document.getElementById('filterMaxPrice').value);
+    if ((!isNaN(minVal) && minVal < 0) || (!isNaN(maxVal) && maxVal < 0)) {
+        showSiteToast('Giá lọc không được là số âm.', true);
+        return;
+    }
     if (!isNaN(minVal) && !isNaN(maxVal) && minVal > maxVal) {
         showSiteToast('Giá tối thiểu không được lớn hơn giá tối đa.', true);
         return;
@@ -207,7 +211,7 @@ function applyFilters(resetPage = true) {
             <div class="col-12">
                 <div class="bg-white p-5 rounded border text-center">
                     <h5 class="text-muted mb-2">Không tìm thấy sản phẩm phù hợp</h5>
-                    <p class="small text-muted mb-3">Thử thay đổi từ khóa hoặc xóa bớt điều kiện lọc nhé.</p>
+                    <p class="small text-muted mb-3">Vui lòng thử từ khóa khác hoặc bỏ bớt điều kiện lọc.</p>
                     <button class="btn btn-outline-success btn-sm fw-semibold" onclick="resetFilters()">Xem tất cả sản phẩm</button>
                 </div>
             </div>

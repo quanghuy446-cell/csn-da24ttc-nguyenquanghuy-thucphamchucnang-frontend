@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><style>
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+body{margin:0;background:#fff;padding:24px 28px;width:1200px;height:660px;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;height:100%;}
+.frame{border:2px solid #0f4c3a;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;background:#f8faf9;}
+.bar{background:#0f4c3a;color:#fff;padding:10px 16px;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center;}
+.dots{display:flex;gap:6px;}.dots span{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.45);}
+.body{padding:14px;display:flex;flex-direction:column;gap:10px;flex:1;}
+.blk{background:#fff;border:1.5px dashed #94a3b8;border-radius:8px;padding:10px 12px;text-align:center;font-size:12.5px;color:#1e293b;font-weight:600;}
+.blk.accent{background:#e8f5ef;border-color:#0f4c3a;color:#0f4c3a;}
+.blk.warn{background:#fffbeb;border-color:#d97706;color:#92400e;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.mini{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:6px;padding:12px 6px;font-size:11px;color:#475569;text-align:center;}
+.sub{font-size:11px;font-weight:400;color:#64748b;margin-top:3px;}
+</style></head><body>
+<div class="grid">
+  <div class="frame">
+    <div class="bar"><span>A. Khung bố cục Trang chủ (index.html)</span><div class="dots"><span></span><span></span><span></span></div></div>
+    <div class="body">
+      <div class="blk accent">Thanh đầu trang cố định (Logo · Nút Danh mục · Tìm kiếm gợi ý · Giỏ hàng · Tài khoản)</div>
+      <div class="blk" style="padding:20px 12px;">Banner trình chiếu nổi bật (3 ảnh khuyến mãi &amp; thông điệp chính hãng)</div>
+      <div class="blk">Thanh cam kết 4 tiêu chí &amp; Dải chọn nhanh 11 nhu cầu sức khỏe</div>
+      <div class="row2">
+        <div class="blk accent" style="padding:18px 10px;">Công cụ Dự toán liệu trình<div class="sub">Chọn SP · Số người · Liều dùng · Số ngày</div></div>
+        <div class="blk" style="padding:18px 10px;">Kết quả dự toán tự động<div class="sub">Số hộp · Chi phí/ngày · Ngày hết hộp · Mã tốt nhất</div></div>
+      </div>
+      <div class="blk">Lưới sản phẩm nổi bật &amp; bán chạy (4 cột trên máy tính)
+        <div class="row4" style="margin-top:8px;"><div class="mini">Thẻ SP 1</div><div class="mini">Thẻ SP 2</div><div class="mini">Thẻ SP 3</div><div class="mini">Thẻ SP 4</div></div>
+      </div>
+      <div class="blk warn" style="margin-top:auto;">Chân trang dùng chung · Khuyến cáo y tế cố định · Nút Hộp thoại hỗ trợ</div>
+    </div>
+  </div>
+  <div class="frame">
+    <div class="bar"><span>B. Khung bố cục Trang chi tiết (chitiet.html)</span><div class="dots"><span></span><span></span><span></span></div></div>
+    <div class="body">
+      <div class="blk accent">Thanh đầu trang cố định &amp; Đường dẫn phân cấp (Trang chủ &rsaquo; Danh mục &rsaquo; Tên SP)</div>
+      <div class="row2" style="flex:1;">
+        <div class="blk" style="display:flex;flex-direction:column;justify-content:center;">Khung ảnh sản phẩm<div class="sub">Ảnh lớn rõ nét · Nhãn giảm giá · Nút yêu thích</div></div>
+        <div class="blk" style="text-align:left;">
+          <div>Thông tin mua hàng</div>
+          <div class="sub">• Tên sản phẩm, thương hiệu, xuất xứ, quy cách<br>• Giá bán, giá gốc, tình trạng tồn kho<br>• Bộ chọn số lượng (ràng buộc theo tồn kho)<br>• Nút Thêm vào giỏ &amp; Mua ngay</div>
+        </div>
+      </div>
+      <div class="blk accent">Hệ thống thẻ chi tiết: Thông tin sản phẩm | Thành phần &amp; Công dụng | Bảo quản | Đổi trả<div class="sub">Kèm hộp khuyến cáo y tế theo Thông tư 43/2014/TT-BYT</div></div>
+      <div class="blk">Khu vực Đánh giá xác thực (chỉ mở cho tài khoản đã mua, chặn trùng lặp) &amp; Sản phẩm liên quan</div>
+      <div class="blk warn" style="margin-top:auto;">Chân trang dùng chung &amp; Khuyến cáo y tế</div>
+    </div>
+  </div>
+</div>
+</body></html>

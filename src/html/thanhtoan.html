@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Thanh Toán Đơn Hàng - An Tâm Mart</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/giaodien.css">
+    <link rel="stylesheet" href="../css/giaodien.css?v=20261211q">
 </head>
 <body>
     <div class="sticky-top shadow-sm">
@@ -25,125 +25,171 @@
     </div>
 
     <main class="container my-4">
-        <div id="checkoutAlert" class="alert alert-danger d-none mb-4" role="alert"></div>
+        <div id="checkoutAlert" class="alert alert-danger d-none mb-4 rounded-3" role="alert"></div>
 
         <div class="row g-4">
+            <!-- CỘT TRÁI: 3 THẺ ĐỘC LẬP (GIAO HÀNG · THANH TOÁN · GHI CHÚ) -->
             <div class="col-lg-7">
-                <div class="bg-white p-4 rounded border mb-4">
-                    <h5 class="fw-bold mb-3 text-success">1. Thông tin giao hàng</h5>
+                <!-- THẺ 1: THÔNG TIN GIAO HÀNG -->
+                <div class="ck-card">
+                    <h5 class="ck-card-title">Thông tin giao hàng</h5>
 
-                    <!-- SỔ ĐỊA CHỈ ĐÃ LƯU (RIÊNG THEO TỪNG TÀI KHOẢN) -->
-                    <div id="savedAddressWrapper" class="mb-3" style="display: none;">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <label class="form-label small fw-bold m-0 text-dark">Địa chỉ đã lưu</label>
-                            <button type="button" class="btn btn-link btn-sm p-0 text-success text-decoration-none fw-semibold" onclick="clearAddressForm()">+ Nhập địa chỉ mới</button>
-                        </div>
-                        <div id="savedAddressList" class="d-flex flex-column gap-2"></div>
-                        <hr class="my-3">
+                    <div class="ck-mode-switch" id="deliveryModeGroup">
+                        <label class="ck-mode-opt active" id="labelDeliverySelf">
+                            <input type="radio" name="deliveryMode" id="deliverySelf" value="self" checked onchange="toggleDeliveryMode()">
+                            <span>Giao cho chính tôi</span>
+                        </label>
+                        <label class="ck-mode-opt" id="labelDeliveryRelative">
+                            <input type="radio" name="deliveryMode" id="deliveryRelative" value="relative" onchange="toggleDeliveryMode()">
+                            <span>Gửi cho người thân</span>
+                        </label>
                     </div>
 
                     <form id="checkoutForm" novalidate>
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold">Họ và tên người nhận <span class="text-danger">*</span></label>
-                            <input type="text" id="cusName" class="form-control" placeholder="Nhập họ và tên đầy đủ" required>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label small fw-bold">Số điện thoại <span class="text-danger">*</span></label>
-                                <input type="tel" id="cusPhone" class="form-control" placeholder="Nhập số điện thoại" maxlength="10" required>
+                        <!-- PHẦN A: THÔNG TIN TÀI KHOẢN ĐIỀN SẴN -->
+                        <div id="selfDeliverySection">
+                            <div class="alert alert-success py-2 px-3 small mb-3 rounded-3 border-0" id="accountAutoFillNote">
+                                Thông tin bên dưới được điền sẵn tự động từ tài khoản của bạn.
                             </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label small fw-bold">Email <span class="text-danger">*</span></label>
-                                <input type="email" id="cusEmail" class="form-control" placeholder="Nhập địa chỉ email" required>
+                            <div class="ck-field-stack">
+                                <input type="text" id="cusName" class="ck-input" placeholder="Nhập họ và tên" required>
+                                <input type="tel" id="cusPhone" class="ck-input" placeholder="Nhập số điện thoại" maxlength="10" required>
+                                <input type="email" id="cusEmail" class="ck-input" placeholder="Nhập email" required>
+                                <input type="text" id="streetAddress" class="ck-input" placeholder="Địa chỉ, tên đường" required>
+
+                                <!-- BỘ CHỌN TỈNH/TP & PHƯỜNG/XÃ 2 TAB -->
+                                <div class="ck-loc-wrap" id="selfLocWrap">
+                                    <button type="button" class="ck-loc-trigger is-placeholder" id="selfLocTrigger" onclick="toggleLocationPicker('self')">
+                                        <span id="selfLocLabel" class="text-truncate">Tỉnh/TP, Phường/Xã</span>
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                                    </button>
+                                    <div class="ck-loc-panel" id="selfLocPanel">
+                                        <div class="ck-loc-tabs">
+                                            <button type="button" class="ck-loc-tab active" id="selfTabProv" onclick="switchLocTab('self', 'province')">Tỉnh / TP</button>
+                                            <button type="button" class="ck-loc-tab" id="selfTabWard" onclick="switchLocTab('self', 'ward')" disabled>Phường / Xã</button>
+                                        </div>
+                                        <div class="ck-loc-search">
+                                            <input type="text" id="selfLocSearch" placeholder="Tìm nhanh Tỉnh/TP hoặc Phường/Xã..." oninput="filterLocList('self', this.value)" autocomplete="off">
+                                        </div>
+                                        <div class="ck-loc-list" id="selfLocList"></div>
+                                    </div>
+                                    <input type="hidden" id="provinceSelect" value="">
+                                    <input type="hidden" id="wardSelect" value="">
+                                </div>
                             </div>
+                            <div id="apiErrorText" class="text-danger small mt-2" style="display: none;"></div>
                         </div>
 
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label small fw-bold">Tỉnh / Thành phố <span class="text-danger">*</span></label>
-                                <select id="provinceSelect" class="form-select" required>
-                                    <option value="">-- Chọn Tỉnh / Thành phố --</option>
-                                </select>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label small fw-bold">Phường / Xã <span class="text-danger">*</span></label>
-                                <select id="wardSelect" class="form-select" disabled required>
-                                    <option value="">-- Chọn Phường / Xã --</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div id="apiErrorText" class="text-danger small mb-2" style="display: none;"></div>
+                        <!-- PHẦN B: GỬI CHO NGƯỜI THÂN -->
+                        <div id="relativeDeliverySection" style="display: none;">
+                            <div class="ck-field-stack">
+                                <input type="text" id="relName" class="ck-input" placeholder="Nhập họ và tên người thân" required>
+                                <input type="tel" id="relPhone" class="ck-input" placeholder="Nhập số điện thoại người thân" maxlength="10" required>
+                                <input type="text" id="relStreetAddress" class="ck-input" placeholder="Địa chỉ, tên đường người nhận" required>
 
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold">Địa chỉ chi tiết (Số nhà, tên đường, ấp/khóm) <span class="text-danger">*</span></label>
-                            <input type="text" id="streetAddress" class="form-control" placeholder="Nhập số nhà, tên đường" required>
-                        </div>
-
-                        <div class="pt-2 border-top">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="saveAddressCheck" checked onchange="toggleAddressLabel()">
-                                <label class="form-check-label small fw-semibold" for="saveAddressCheck">Lưu thông tin giao hàng này cho lần sau</label>
-                            </div>
-                            <div id="addressLabelWrapper" class="mt-2">
-                                <input type="text" id="addressLabel" class="form-control form-control-sm" placeholder="Tên gợi nhớ (Nhà riêng, Công ty...)">
+                                <!-- BỘ CHỌN TỈNH/TP & PHƯỜNG/XÃ 2 TAB CHO NGƯỜI THÂN -->
+                                <div class="ck-loc-wrap" id="relLocWrap">
+                                    <button type="button" class="ck-loc-trigger is-placeholder" id="relLocTrigger" onclick="toggleLocationPicker('rel')">
+                                        <span id="relLocLabel" class="text-truncate">Tỉnh/TP, Phường/Xã</span>
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                                    </button>
+                                    <div class="ck-loc-panel" id="relLocPanel">
+                                        <div class="ck-loc-tabs">
+                                            <button type="button" class="ck-loc-tab active" id="relTabProv" onclick="switchLocTab('rel', 'province')">Tỉnh / TP</button>
+                                            <button type="button" class="ck-loc-tab" id="relTabWard" onclick="switchLocTab('rel', 'ward')" disabled>Phường / Xã</button>
+                                        </div>
+                                        <div class="ck-loc-search">
+                                            <input type="text" id="relLocSearch" placeholder="Tìm nhanh Tỉnh/TP hoặc Phường/Xã..." oninput="filterLocList('rel', this.value)" autocomplete="off">
+                                        </div>
+                                        <div class="ck-loc-list" id="relLocList"></div>
+                                    </div>
+                                    <input type="hidden" id="relProvinceSelect" value="">
+                                    <input type="hidden" id="relWardSelect" value="">
+                                </div>
                             </div>
                         </div>
                     </form>
                 </div>
 
-                <div class="bg-white p-4 rounded border">
-                    <h5 class="fw-bold mb-3 text-success">2. Phương thức thanh toán</h5>
-                    <div class="form-check border p-3 rounded mb-2 bg-light">
-                        <input class="form-check-input" type="radio" name="paymentMethod" id="cod" checked onchange="toggleBankInfo()">
-                        <label class="form-check-label fw-bold ms-2" for="cod">Thanh toán khi nhận hàng (COD)</label>
-                    </div>
-                    <div id="bankOptionWrap" class="form-check border p-3 rounded bg-light">
-                        <input class="form-check-input" type="radio" name="paymentMethod" id="bank" onchange="toggleBankInfo(true)">
-                        <label class="form-check-label fw-bold ms-2" for="bank">Chuyển khoản ngân hàng (VietQR / Napas 247)</label>
-                        <div id="bankSelectedHint" class="mt-2 pt-2 border-top d-flex flex-wrap justify-content-between align-items-center gap-2 small" style="display: none !important;">
-                            <span class="text-muted">MB Bank (VietQR) · ND: <strong class="text-success" id="bankTransferContent">DH</strong></span>
-                            <button type="button" class="btn btn-outline-success btn-sm py-0 px-2 fw-semibold" style="font-size: 11px;" onclick="submitOrder()">Mở lại mã QR</button>
-                        </div>
-                    </div>
+                <!-- THẺ 2: PHƯƠNG THỨC THANH TOÁN -->
+                <div class="ck-card">
+                    <h5 class="ck-card-title">Phương thức thanh toán</h5>
 
-                    <!-- PHẦN GHI CHÚ DƯỚI PHƯƠNG THỨC THANH TOÁN -->
-                    <div class="mt-4 pt-3 border-top">
-                        <label for="orderNote" class="form-label fw-bold small text-dark">Ghi chú đơn hàng (tùy chọn)</label>
-                        <textarea id="orderNote" class="form-control" rows="3" placeholder="Nhập ghi chú giao hàng nếu cần"></textarea>
-                    </div>
+                    <label class="ck-pay-option active" id="codOptionWrap" for="cod">
+                        <input type="radio" name="paymentMethod" id="cod" checked onchange="toggleBankInfo()">
+                        <span class="ck-pay-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+                        </span>
+                        <span class="fw-semibold text-dark" style="font-size: 0.93rem;">Thanh toán khi nhận hàng (COD)</span>
+                    </label>
+
+                    <label class="ck-pay-option" id="bankOptionWrap" for="bank">
+                        <input type="radio" name="paymentMethod" id="bank" onchange="toggleBankInfo(true)">
+                        <span class="ck-pay-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3h-3M14 20h3M20 20h.01"/></svg>
+                        </span>
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="fw-semibold text-dark" style="font-size: 0.93rem;">Chuyển khoản qua QR - MB Bank (VietQR)</div>
+                            <div id="bankSelectedHint" class="mt-2 pt-2 border-top d-flex flex-wrap justify-content-between align-items-center gap-2 small" style="display: none !important;">
+                                <span class="text-muted">ND: <strong class="text-success" id="bankTransferContent">DH</strong></span>
+                                <button type="button" class="btn btn-outline-success btn-sm py-0 px-2 fw-semibold" style="font-size: 11px;" onclick="event.preventDefault(); submitOrder();">Mở lại mã QR</button>
+                            </div>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- THẺ 3: GHI CHÚ ĐƠN HÀNG -->
+                <div class="ck-card mb-0">
+                    <textarea id="orderNote" class="ck-textarea" rows="2" placeholder="Ghi chú đơn hàng"></textarea>
                 </div>
             </div>
 
+            <!-- CỘT PHẢI: STICKY SIDEBAR TRƯỢT THEO KHI CUỘN -->
             <div class="col-lg-5">
-                <div class="bg-white p-4 rounded border">
-                    <h5 class="fw-bold border-bottom pb-2 mb-3 d-flex justify-content-between align-items-center">
-                        <span>Tóm tắt đơn hàng</span>
-                        <span class="badge bg-success-subtle text-success rounded-pill" style="font-size: 12px;" id="summaryItemCount">0 SP</span>
-                    </h5>
-                    <div id="summaryItemsList" style="max-height: 290px; overflow-y: auto; padding-right: 6px;"></div>
-
-                    <div class="mb-3 pt-2" id="checkoutVoucherBox"></div>
-
-                    <div class="d-flex justify-content-between mb-2 small text-muted">
-                        <span>Tạm tính:</span>
-                        <span id="summarySubTotal" class="fw-semibold text-dark">0đ</span>
-                    </div>
-                    <div class="d-flex justify-content-between mb-2 small text-success" id="checkoutDiscountRow" style="display: none;">
-                        <span>Giảm giá voucher:</span>
-                        <span id="checkoutDiscountText" class="fw-bold">-0đ</span>
-                    </div>
-                    <div class="d-flex justify-content-between mb-2 small text-muted">
-                        <span>Phí vận chuyển:</span>
-                        <span id="shippingFeeText" class="fw-semibold text-success">Miễn phí</span>
-                    </div>
-                    <div class="d-flex justify-content-between mb-3 fs-5 pt-2 border-top">
-                        <span class="fw-bold">Tổng thanh toán:</span>
-                        <span class="fw-bold text-danger" id="summaryFinalTotal">0<u>đ</u></span>
+                <div class="ck-sticky-sidebar">
+                    <!-- THẺ 1: GIỎ HÀNG -->
+                    <div class="ck-card">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="ck-card-title m-0">Giỏ hàng</h5>
+                            <span class="badge bg-success-subtle text-success rounded-pill" style="font-size: 12px;" id="summaryItemCount">0 SP</span>
+                        </div>
+                        <div id="summaryItemsList" class="ck-cart-scroll"></div>
                     </div>
 
-                    <button type="button" id="btnSubmitOrder" class="btn btn-success w-100 py-3 fs-6 fw-bold shadow-sm" onclick="submitOrder()">
-                        ĐẶT HÀNG NGAY
-                    </button>
+                    <!-- THẺ 2: MÃ KHUYẾN MÃI -->
+                    <div class="ck-card">
+                        <h5 class="ck-card-title">Mã khuyến mãi</h5>
+                        <div id="checkoutVoucherBox"></div>
+                        <div class="ck-voucher-input-row">
+                            <input type="text" id="checkoutManualVoucherInput" placeholder="Nhập mã khuyến mãi" autocomplete="off">
+                            <button type="button" class="ck-voucher-apply-btn" onclick="applyCheckoutManualVoucher()">Áp dụng</button>
+                        </div>
+                        <div id="checkoutVoucherFeedback" class="small mt-2" style="display: none;"></div>
+                    </div>
+
+                    <!-- THẺ 3: TÓM TẮT ĐƠN HÀNG -->
+                    <div class="ck-card mb-0">
+                        <h5 class="ck-card-title">Tóm tắt đơn hàng</h5>
+                        <div class="ck-sum-row">
+                            <span>Tổng tiền hàng</span>
+                            <span id="summarySubTotal" class="fw-semibold text-dark">0đ</span>
+                        </div>
+                        <div class="ck-sum-row text-success" id="checkoutDiscountRow" style="display: none;">
+                            <span>Giảm giá khuyến mãi</span>
+                            <span id="checkoutDiscountText" class="fw-bold">-0đ</span>
+                        </div>
+                        <div class="ck-sum-row">
+                            <span>Phí vận chuyển</span>
+                            <span id="shippingFeeText" class="fw-semibold text-success">Miễn phí</span>
+                        </div>
+                        <div class="ck-sum-total">
+                            <span>Tổng thanh toán</span>
+                            <span class="text-danger fs-5" id="summaryFinalTotal">0<u>đ</u></span>
+                        </div>
+                        <button type="button" id="btnSubmitOrder" class="ck-submit-btn" onclick="submitOrder()">
+                            Đặt hàng
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -203,7 +249,7 @@
                                     <strong class="text-danger fs-5" id="qrModalAmount">0đ</strong>
                                 </div>
                                 <div class="qr-pay-row">
-                                    <span class="qr-pay-label">Nội dung CK</span>
+                                    <span class="qr-pay-label">Nội dung chuyển khoản</span>
                                     <div class="d-flex align-items-center gap-2">
                                         <span class="qr-pay-code-pill" id="qrModalContent">DH</span>
                                         <button type="button" class="qr-pay-copy-btn" onclick="copyTransferContent()">Sao chép</button>
@@ -277,7 +323,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../js/dulieu-sanpham.js"></script>
-    <script src="../js/dungchung.js"></script>
-    <script src="../js/thanhtoan.js"></script>
+    <script src="../js/dungchung.js?v=20261211q"></script>
+    <script src="../js/thanhtoan.js?v=20261211q"></script>
 </body>
 </html>

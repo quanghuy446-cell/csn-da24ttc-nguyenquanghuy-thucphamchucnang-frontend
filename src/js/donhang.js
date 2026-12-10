@@ -26,28 +26,42 @@ function renderOrders(keyword = '') {
         container.innerHTML = `
             <div class="bg-white p-5 rounded border text-center">
                 <h5 class="text-dark fw-bold mb-2">Vui lòng đăng nhập để xem đơn hàng của bạn</h5>
-                <p class="small text-muted mb-3">Bạn cũng có thể nhập mã đơn hàng hoặc số điện thoại vào ô tìm kiếm phía trên để tra cứu nhanh.</p>
-                <a href="dangnhap.html" class="btn btn-success btn-sm fw-bold px-4">Đăng nhập ngay</a>
+                <p class="small text-muted mb-3">Hoặc nhập chính xác mã đơn hàng / số điện thoại 10 số ở ô trên để tra cứu nhanh.</p>
+                <a href="${getLoginUrlWithRedirect()}" class="btn btn-success btn-sm fw-bold px-4">Đăng nhập ngay</a>
             </div>
         `;
         return;
     }
 
-    if (isLoggedIn && userRole !== 'admin' && !kw) {
+    if (isLoggedIn && userRole !== 'admin') {
         indexed = indexed.filter(o => {
             const owner = (o.userEmail || o.email || '').trim().toLowerCase();
             return owner === currentUserEmail;
         });
     }
 
-    let filtered = kw
-        ? indexed.filter(o =>
+    let filtered = [];
+    if (!kw) {
+        filtered = indexed;
+    } else if (!isLoggedIn) {
+        const cleanKw = kw.replace(/^#/, '').trim();
+        const isExactPhone = /^0\d{9}$/.test(cleanKw);
+        filtered = indexed.filter(o => {
+            const codeClean = o.code.replace(/^#/, '').toLowerCase();
+            const trackClean = (o.trackingCode || '').trim().toLowerCase();
+            const phoneClean = (o.phone || '').trim().toLowerCase();
+            if (isExactPhone) return phoneClean === cleanKw;
+            return codeClean === cleanKw || (trackClean && trackClean === cleanKw);
+        });
+    } else {
+        filtered = indexed.filter(o =>
             o.code.toLowerCase().includes(kw) ||
             (o.phone || '').toLowerCase().includes(kw) ||
             (o.trackingCode || '').toLowerCase().includes(kw) ||
-            (o.customerName || '').toLowerCase().includes(kw)
-        )
-        : indexed;
+            (o.customerName || '').toLowerCase().includes(kw) ||
+            (o.productName || '').toLowerCase().includes(kw)
+        );
+    }
 
     if (currentStatusFilter !== 'all') {
         filtered = filtered.filter(o => {
@@ -107,8 +121,33 @@ function renderOrders(keyword = '') {
             ? `<button type="button" class="btn btn-success btn-sm fw-semibold" onclick="reorderItems(${ord.origIdx})">Mua lại</button>`
             : '';
 
+        let itemsListHtml = `<div class="small fw-semibold text-dark">${ord.productName || ''}</div>`;
+        if (Array.isArray(ord.items) && ord.items.length > 0) {
+            itemsListHtml = `
+                <div class="d-flex flex-column gap-2 mt-2">
+                    ${ord.items.map(it => {
+                        const q = parseInt(it.qty) || 1;
+                        const unitPrice = parseInt(it.price) || 0;
+                        const detailHref = it.id ? `chitiet.html?id=${encodeURIComponent(it.id)}` : 'sanpham.html';
+                        return `
+                            <div class="d-flex align-items-center justify-content-between gap-2 p-2 rounded-2 bg-light border">
+                                <div class="d-flex align-items-center gap-2 min-w-0">
+                                    ${it.img ? `<img src="${it.img}" alt="${it.name}" class="rounded border bg-white p-1 flex-shrink-0" style="width: 40px; height: 40px; object-fit: contain;">` : ''}
+                                    <div class="min-w-0">
+                                        <a href="${detailHref}" class="fw-semibold text-dark text-decoration-none d-block text-truncate" style="font-size: 0.85rem;" title="${it.name}">${it.name}</a>
+                                        <span class="text-muted" style="font-size: 0.78rem;">Số lượng: <strong>x${q}</strong>${unitPrice > 0 ? ` · ${unitPrice.toLocaleString('vi-VN')}đ` : ''}</span>
+                                    </div>
+                                </div>
+                                ${unitPrice > 0 ? `<span class="fw-bold text-dark text-nowrap" style="font-size: 0.85rem;">${(unitPrice * q).toLocaleString('vi-VN')}đ</span>` : ''}
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
         return `
-            <div class="bg-white p-4 rounded border">
+            <div class="bg-white p-4 rounded-3 border">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom pb-2 mb-3">
                     <div>
                         <span class="fw-bold text-success fs-5 me-2">${ord.code}</span>
@@ -123,16 +162,17 @@ function renderOrders(keyword = '') {
                     </div>
                 </div>
                 <div class="row g-3 small">
-                    <div class="col-md-6">
+                    <div class="col-md-5">
                         <div><span class="text-muted">Người nhận:</span> <strong>${ord.customerName}</strong> ${ord.phone ? '• ' + ord.phone : ''}</div>
                         ${ord.address ? `<div class="text-muted mt-1">Địa chỉ: <span class="text-dark">${ord.address}</span></div>` : ''}
                         ${ord.note ? `<div class="text-muted mt-1">Ghi chú: <span class="text-dark">${ord.note}</span></div>` : ''}
                         ${shippingInfoHtml}
+                        ${ord.voucherCode ? `<div class="text-success mt-2">Mã giảm giá đã dùng: <strong>${ord.voucherCode}</strong></div>` : ''}
+                        <div class="mt-2"><span class="text-muted">Tổng thanh toán:</span> <strong class="text-danger fs-6">${(parseInt(ord.total) || 0).toLocaleString('vi-VN')}đ</strong></div>
                     </div>
-                    <div class="col-md-6 text-md-end">
-                        <div><span class="text-muted">Sản phẩm:</span> <strong>${ord.productName}</strong></div>
-                        ${ord.voucherCode ? `<div class="text-success mt-1">Mã giảm giá đã dùng: <strong>${ord.voucherCode}</strong></div>` : ''}
-                        <div class="mt-1"><span class="text-muted">Tổng thanh toán:</span> <strong class="text-danger fs-6">${(parseInt(ord.total) || 0).toLocaleString('vi-VN')}đ</strong></div>
+                    <div class="col-md-7">
+                        <div class="text-muted fw-semibold">Sản phẩm đã đặt (${Array.isArray(ord.items) ? ord.items.reduce((s, it) => s + (parseInt(it.qty) || 1), 0) : (ord.qty || 1)})</div>
+                        ${itemsListHtml}
                     </div>
                 </div>
                 ${progressHtml}

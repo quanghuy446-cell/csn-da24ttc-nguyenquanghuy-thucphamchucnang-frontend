@@ -13,7 +13,7 @@ function renderCart() {
             <div class="col-12 text-center py-5 bg-white rounded border">
                 <h5 class="text-dark fw-bold mb-2">Bạn chưa đăng nhập</h5>
                 <p class="text-muted small mb-3">Vui lòng đăng nhập tài khoản để xem và quản lý giỏ hàng của bạn.</p>
-                <a href="dangnhap.html" class="btn btn-success fw-bold px-4">Đăng nhập ngay</a>
+                <a href="${getLoginUrlWithRedirect()}" class="btn btn-success fw-bold px-4">Đăng nhập ngay</a>
             </div>
         `;
         renderCommonAuthHeader();
@@ -52,23 +52,23 @@ function renderCart() {
         tbody.innerHTML += `
             <tr data-index="${index}">
                 <td>
-                    <div class="d-flex align-items-center">
-                        <img src="${item.img}" class="rounded me-2" width="60" alt="${item.name}">
-                        <div>
-                            <a href="chitiet.html?id=${encodeURIComponent(item.id)}" class="fw-bold text-dark text-decoration-none d-block">${item.name}</a>
-                            <small class="text-muted">Còn ${maxStock} trong kho</small>
+                    <div class="d-flex align-items-center gap-2">
+                        <img src="${item.img}" class="rounded border flex-shrink-0 bg-white p-1" style="width: 56px; height: 56px; object-fit: contain;" alt="${item.name}">
+                        <div class="min-w-0">
+                            <a href="chitiet.html?id=${encodeURIComponent(item.id)}" class="fw-semibold text-dark text-decoration-none d-block" style="line-height: 1.35;">${item.name}</a>
+                            <small class="text-muted">Còn ${maxStock} hộp</small>
                         </div>
                     </div>
                 </td>
-                <td>${price.toLocaleString('vi-VN')}<u>đ</u></td>
+                <td class="text-nowrap">${price.toLocaleString('vi-VN')}<u>đ</u></td>
                 <td class="text-center">
-                    <div class="input-group input-group-sm justify-content-center mx-auto" style="width: 112px;">
-                        <button type="button" class="btn btn-outline-secondary fw-bold px-2" onclick="changeCartQty(${index}, -1)" title="Giảm 1">-</button>
+                    <div class="input-group input-group-sm justify-content-center mx-auto" style="width: 108px;">
+                        <button type="button" class="btn btn-outline-secondary fw-bold px-2" onclick="changeCartQty(${index}, -1)" title="Giảm 1" ${qty <= 1 ? 'disabled' : ''}>-</button>
                         <input type="text" class="form-control text-center fw-bold bg-white px-1" value="${qty}" readonly>
                         <button type="button" class="btn btn-outline-success fw-bold px-2" onclick="changeCartQty(${index}, 1)" title="Thêm 1">+</button>
                     </div>
                 </td>
-                <td class="fw-bold text-success item-total">${itemTotal.toLocaleString('vi-VN')}<u>đ</u></td>
+                <td class="fw-bold text-success text-nowrap item-total">${itemTotal.toLocaleString('vi-VN')}<u>đ</u></td>
                 <td class="text-end text-nowrap">
                     <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteCartItem(${index})">Xóa</button>
                 </td>
@@ -112,8 +112,7 @@ function renderCart() {
     }
 
     const afterDiscount = Math.max(0, total - discount);
-    const rawShipping = (afterDiscount > 0 && afterDiscount < 500000) ? 30000 : 0;
-    const shippingFee = Math.max(0, rawShipping - shippingDiscount);
+    const shippingFee = Math.max(0, baseShippingFee - shippingDiscount);
     const grandTotal = afterDiscount + shippingFee;
 
     subTotalEl.innerHTML = total.toLocaleString('vi-VN') + '<u>đ</u>';
@@ -130,12 +129,12 @@ function renderCart() {
     const barEl = document.getElementById('freeshipBar');
     const msgEl = document.getElementById('freeshipMsg');
     if (barEl && msgEl) {
-        const pct = Math.min(100, Math.round((afterDiscount / 500000) * 100));
+        const pct = Math.min(100, Math.round((total / 500000) * 100));
         barEl.style.width = pct + '%';
-        if (afterDiscount >= 500000) {
+        if (total >= 500000) {
             msgEl.innerHTML = '<span class="text-success">Bạn đã đủ điều kiện Miễn phí vận chuyển!</span>';
         } else {
-            msgEl.innerHTML = `Mua thêm <strong class="text-success">${(500000 - afterDiscount).toLocaleString('vi-VN')}đ</strong> để được Freeship`;
+            msgEl.innerHTML = `Mua thêm <strong class="text-success">${(500000 - total).toLocaleString('vi-VN')}đ</strong> để được Freeship`;
         }
     }
     finalTotalEl.innerHTML = grandTotal.toLocaleString('vi-VN') + '<u>đ</u>';
@@ -249,9 +248,17 @@ function clearCartVoucher() {
 }
 
 btnClearAll.addEventListener('click', function() {
-    clearCartItems();
-    renderCart();
-    showSiteToast('Đã xóa toàn bộ sản phẩm trong giỏ hàng.');
+    if (getCartItems().length === 0) return;
+    showSiteConfirm(
+        'Xóa toàn bộ giỏ hàng',
+        'Bạn có chắc muốn xóa tất cả sản phẩm đang có trong giỏ hàng không?',
+        'Xóa toàn bộ',
+        () => {
+            clearCartItems();
+            renderCart();
+            showSiteToast('Đã xóa toàn bộ sản phẩm trong giỏ hàng.');
+        }
+    );
 });
 
 document.addEventListener('DOMContentLoaded', renderCart);

@@ -25,17 +25,139 @@ function renderHomeProductTabs() {
     `).join('');
 }
 
+const HOME_CAROUSEL_CONFIG = {
+    spotlight: { trackId: 'spotlightProductsGrid', dotsId: 'spotlightDots' },
+    newArrivals: { trackId: 'newArrivalsGrid', dotsId: 'newArrivalsDots' },
+    vouchers: { trackId: 'homeVouchersGrid', dotsId: '' }
+};
+let spotlightTop4Ids = new Set();
+
+function getCarouselMetrics(track) {
+    if (!track) return { totalPages: 1, currentPage: 0, pagePositions: [0] };
+    const items = Array.from(track.children);
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    if (items.length === 0 || maxScroll <= 8) {
+        return { totalPages: 1, currentPage: 0, pagePositions: [0] };
+    }
+    const firstItemW = items[0].getBoundingClientRect().width || 240;
+    const perView = Math.max(1, Math.round((track.clientWidth + 16) / (firstItemW + 16)));
+    const totalPages = Math.max(1, Math.ceil(items.length / perView));
+    const pagePositions = [];
+    for (let p = 0; p < totalPages; p++) {
+        const targetIdx = Math.min(items.length - 1, p * perView);
+        const pos = Math.min(maxScroll, Math.max(0, items[targetIdx].offsetLeft - 2));
+        pagePositions.push(pos);
+    }
+    let currentPage = 0;
+    let bestDiff = Infinity;
+    pagePositions.forEach((pos, idx) => {
+        const diff = Math.abs(track.scrollLeft - pos);
+        if (diff < bestDiff) {
+            bestDiff = diff;
+            currentPage = idx;
+        }
+    });
+    return { totalPages, currentPage, pagePositions };
+}
+
+function updateHomeCarouselState(key) {
+    const cfg = HOME_CAROUSEL_CONFIG[key];
+    if (!cfg || !cfg.dotsId) return;
+    const track = document.getElementById(cfg.trackId);
+    const dotsEl = document.getElementById(cfg.dotsId);
+    if (!track || !dotsEl) return;
+
+    const { totalPages, currentPage } = getCarouselMetrics(track);
+    if (totalPages <= 1) {
+        dotsEl.innerHTML = '';
+        return;
+    }
+    dotsEl.innerHTML = Array.from({ length: totalPages }, (_, idx) => `
+        <button type="button" class="home-slider-dot ${idx === currentPage ? 'active' : ''}" onclick="goToHomeCarouselPage('${key}', ${idx})" aria-label="Trang ${idx + 1}"></button>
+    `).join('');
+}
+
+function goToHomeCarouselPage(key, pageIdx) {
+    const cfg = HOME_CAROUSEL_CONFIG[key];
+    if (!cfg) return;
+    const track = document.getElementById(cfg.trackId);
+    if (!track) return;
+    const { pagePositions } = getCarouselMetrics(track);
+    const safeIdx = Math.max(0, Math.min(pagePositions.length - 1, pageIdx));
+    track.scrollTo({ left: pagePositions[safeIdx], behavior: 'smooth' });
+}
+
+function slideHomeCarousel(key, direction) {
+    const cfg = HOME_CAROUSEL_CONFIG[key];
+    if (!cfg) return;
+    const track = document.getElementById(cfg.trackId);
+    if (!track) return;
+    const { totalPages, currentPage, pagePositions } = getCarouselMetrics(track);
+    if (totalPages <= 1) return;
+
+    let nextIdx = currentPage + (direction > 0 ? 1 : -1);
+    if (nextIdx >= totalPages) nextIdx = 0;
+    if (nextIdx < 0) nextIdx = totalPages - 1;
+    track.scrollTo({ left: pagePositions[nextIdx], behavior: 'smooth' });
+}
+
+function bindHomeCarouselListeners() {
+    Object.keys(HOME_CAROUSEL_CONFIG).forEach(key => {
+        const cfg = HOME_CAROUSEL_CONFIG[key];
+        const track = document.getElementById(cfg.trackId);
+        if (!track || track.dataset.sliderBound) return;
+        track.dataset.sliderBound = 'true';
+        track.addEventListener('scroll', () => updateHomeCarouselState(key), { passive: true });
+        updateHomeCarouselState(key);
+    });
+    window.addEventListener('resize', () => {
+        Object.keys(HOME_CAROUSEL_CONFIG).forEach(updateHomeCarouselState);
+    });
+}
+
+function extractNumericProductOrder(id) {
+    const m = String(id || '').match(/(\d+)/);
+    return m ? parseInt(m[1], 10) : 0;
+}
+
+function renderNewArrivalsProducts() {
+    const grid = document.getElementById('newArrivalsGrid');
+    if (!grid) return;
+    const products = initInventoryCommon().slice();
+    products.sort((a, b) => {
+        const timeA = Number(a.createdAt) || 0;
+        const timeB = Number(b.createdAt) || 0;
+        if (timeB !== timeA) return timeB - timeA;
+        return extractNumericProductOrder(b.id) - extractNumericProductOrder(a.id);
+    });
+    const newest12 = products.slice(0, 12);
+    grid.innerHTML = newest12.map(item => renderProductCardHtml(item, {
+        colClass: 'home-slider-item',
+        onFavCb: 'renderNewArrivalsProducts',
+        showNewBadge: true
+    })).join('');
+    setTimeout(() => updateHomeCarouselState('newArrivals'), 40);
+}
+
 function renderFeaturedProducts() {
     const grid = document.getElementById('featuredProductsGrid');
     const viewAll = document.getElementById('featuredViewAllLink');
     const products = initInventoryCommon();
     let list;
     if (activeHomeTab === 'bestseller') {
-        list = products.slice().sort((a, b) => (parseInt(b.sold) || 0) - (parseInt(a.sold) || 0)).slice(0, 8);
-        if (viewAll) viewAll.href = 'src/html/sanpham.html';
+        const sorted = products.slice().sort((a, b) => (parseInt(b.sold) || 0) - (parseInt(a.sold) || 0));
+        const deduped = sorted.filter(p => !spotlightTop4Ids.has(p.id));
+        list = (deduped.length >= 8 ? deduped : sorted).slice(0, 8);
+        if (viewAll) {
+            viewAll.href = 'src/html/sanpham.html';
+            viewAll.innerHTML = `Xem tất cả ${products.length} sản phẩm &rarr;`;
+        }
     } else {
         list = products.filter(p => p.category === activeHomeTab).slice(0, 8);
-        if (viewAll) viewAll.href = 'src/html/sanpham.html?cat=' + encodeURIComponent(activeHomeTab);
+        if (viewAll) {
+            viewAll.href = 'src/html/sanpham.html?cat=' + encodeURIComponent(activeHomeTab);
+            viewAll.innerHTML = `Xem tất cả nhóm này &rarr;`;
+        }
     }
     grid.innerHTML = list.map(item => renderProductCardHtml(item, { colClass: 'col-md-3 col-sm-6', onFavCb: 'renderFeaturedProducts' })).join('');
 }
@@ -54,34 +176,23 @@ function renderSpotlightProducts() {
     });
 
     products.sort((a, b) => b._score - a._score);
-    const top4 = products.slice(0, 4);
-    grid.innerHTML = top4.map(item => renderProductCardHtml(item, { colClass: 'col-md-3 col-sm-6', onFavCb: 'renderSpotlightProducts' })).join('');
+    const top12 = products.slice(0, 12);
+    spotlightTop4Ids = new Set(top12.slice(0, 4).map(p => p.id));
+    grid.innerHTML = top12.map(item => renderProductCardHtml(item, { colClass: 'home-slider-item', onFavCb: 'renderSpotlightProducts' })).join('');
+    setTimeout(() => updateHomeCarouselState('spotlight'), 40);
 }
 
 function renderHotDealsProducts() {
     const grid = document.getElementById('hotDealsProductsGrid');
     if (!grid) return;
-    const deals = initInventoryCommon()
+    const sorted = initInventoryCommon()
         .slice()
-        .sort((a, b) => (parseInt(b.discountPercent) || 0) - (parseInt(a.discountPercent) || 0))
-        .slice(0, 4);
+        .sort((a, b) => (parseInt(b.discountPercent) || 0) - (parseInt(a.discountPercent) || 0));
+    const deduped = sorted.filter(p => !spotlightTop4Ids.has(p.id));
+    const deals = (deduped.length >= 4 ? deduped : sorted).slice(0, 4);
     grid.innerHTML = deals.map(item => renderProductCardHtml(item, { colClass: 'col-md-3 col-sm-6', onFavCb: 'renderHotDealsProducts' })).join('');
 }
 
-function renderHomeCategories() {
-    const grid = document.getElementById('homeCategoriesGrid');
-    if (!grid) return;
-    const products = initInventoryCommon();
-    grid.innerHTML = PRODUCT_CATEGORIES.map(c => {
-        const count = products.filter(p => p.category === c.name).length;
-        return `
-            <a href="src/html/sanpham.html?cat=${encodeURIComponent(c.name)}" class="health-need-pill">
-                <span>${c.name}</span>
-                <span class="pill-count">${count}</span>
-            </a>
-        `;
-    }).join('');
-}
 
 function renderHomeVouchers() {
     const grid = document.getElementById('homeVouchersGrid');
@@ -89,8 +200,11 @@ function renderHomeVouchers() {
     grid.innerHTML = VOUCHERS_LIST.map(v => {
         const isSaved = isVoucherSaved(v.code);
         const stubTheme = v.theme === 'shipping' ? 'theme-shipping' : (v.theme === 'gold' ? 'theme-gold' : '');
+        const actionBtn = isSaved
+            ? `<button type="button" class="btn btn-success btn-sm text-nowrap fw-semibold py-1 px-2" style="font-size: 11px;" onclick="useHomeVoucher('${v.code}')">Dùng ngay</button>`
+            : `<button type="button" class="btn btn-outline-success btn-sm text-nowrap fw-semibold py-1 px-2" style="font-size: 11px;" onclick="claimHomeVoucher('${v.code}')">Lưu mã</button>`;
         return `
-            <div class="col-xl-4 col-md-6">
+            <div class="home-voucher-item">
                 <div class="voucher-ticket h-100">
                     <div class="voucher-ticket-stub ${stubTheme}">
                         <div class="voucher-ticket-val">${v.shortVal}</div>
@@ -99,13 +213,11 @@ function renderHomeVouchers() {
                     <div class="voucher-ticket-body">
                         <div class="d-flex justify-content-between align-items-start gap-2">
                             <div class="min-w-0">
-                                <span class="voucher-code-pill mb-1">${v.code}</span>
+                                <button type="button" class="voucher-code-pill mb-1 border-0" onclick="copyHomeVoucherCode('${v.code}')" title="Nhấn để sao chép mã">${v.code}</button>
                                 <div class="fw-bold text-dark small text-truncate">${v.title}</div>
                                 <div class="text-muted" style="font-size: 11px;">${v.minOrder > 0 ? `Đơn từ ${v.minOrder.toLocaleString('vi-VN')}đ` : 'Mọi đơn hàng'} · HSD: ${formatVoucherExpiry(v.expiry)}</div>
                             </div>
-                            <button type="button" class="btn ${isSaved ? 'btn-success' : 'btn-outline-success'} btn-sm text-nowrap fw-semibold py-1 px-2" style="font-size: 11px;" onclick="claimHomeVoucher('${v.code}')">
-                                ${isSaved ? '&#10003; Đã lưu' : 'Lưu mã'}
-                            </button>
+                            ${actionBtn}
                         </div>
                     </div>
                 </div>
@@ -114,13 +226,29 @@ function renderHomeVouchers() {
     }).join('');
 }
 
+function copyHomeVoucherCode(code) {
+    saveVoucherToWallet(code);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).catch(() => {});
+    }
+    renderHomeVouchers();
+    showSiteToast(`Đã sao chép và lưu mã ${code}.`);
+}
+
 function claimHomeVoucher(code) {
     saveVoucherToWallet(code);
     if (!getAppliedVoucherCode()) {
         setAppliedVoucherCode(code);
     }
     renderHomeVouchers();
-    showSiteToast(`Đã lưu mã ${code} vào Ví Voucher. Chọn áp dụng ngay trong giỏ hàng!`);
+    showSiteToast(`Đã lưu mã ${code}. Nhấn "Dùng ngay" để áp dụng cho đơn hàng.`);
+}
+
+function useHomeVoucher(code) {
+    saveVoucherToWallet(code);
+    setAppliedVoucherCode(code);
+    const hasCart = getCartItems().length > 0;
+    window.location.href = hasCart ? 'src/html/giohang.html' : 'src/html/sanpham.html';
 }
 
 function renderRecentlyViewed() {
@@ -138,9 +266,24 @@ function renderRecentlyViewed() {
 
 let latestCoursePlan = null;
 
-function formatDateAfterDays(days) {
-    const d = new Date();
+function getPlannerBaseDate() {
+    const val = document.getElementById('plannerStartDate')?.value;
+    if (val && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
+        const [y, m, d] = val.split('-').map(Number);
+        return new Date(y, m - 1, d);
+    }
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+function addDaysToBase(days) {
+    const d = getPlannerBaseDate();
     d.setDate(d.getDate() + days);
+    return d;
+}
+
+function formatDateAfterDays(days) {
+    const d = addDaysToBase(days);
     const dd = String(d.getDate()).padStart(2, '0');
     const mm = String(d.getMonth() + 1).padStart(2, '0');
     const yyyy = d.getFullYear();
@@ -203,8 +346,48 @@ function populatePlannerDoseOptions(product) {
         `<option value="${opt.value}" ${opt.value === profile.defaultDose ? 'selected' : ''}>${opt.label}</option>`
     ).join('');
     if (doseLabel) {
-        doseLabel.textContent = `Liều dùng khuyến cáo (${profile.unit} / ngày — theo NSX)`;
+        doseLabel.textContent = `Liều dùng khuyến cáo (${profile.unit} / ngày)`;
     }
+}
+
+function getRecommendedCourseDays(product, profile) {
+    if (profile.maxCourseDays) return profile.maxCourseDays;
+    const dose = profile.defaultDose || 1;
+    const perBoxDays = Math.max(1, Math.floor((profile.totalUnits || 60) / dose));
+    if (profile.openShelfLifeDays && profile.openShelfLifeDays <= 30) return profile.openShelfLifeDays;
+    if (perBoxDays <= 20) return 30;
+    if (perBoxDays <= 45) return 60;
+    return 90;
+}
+
+function applyRecommendedCourseDays(product) {
+    const daysSelect = document.getElementById('plannerDays');
+    const customWrap = document.getElementById('plannerCustomDaysWrap');
+    const customInput = document.getElementById('plannerCustomDays');
+    if (!daysSelect) return;
+    const profile = typeof getProductDosageProfile === 'function'
+        ? getProductDosageProfile(product)
+        : { totalUnits: 60, defaultDose: 1 };
+    const recDays = getRecommendedCourseDays(product, profile);
+    const presets = ['15', '30', '60', '90', '180'];
+    if (presets.includes(String(recDays))) {
+        daysSelect.value = String(recDays);
+        if (customWrap) customWrap.style.display = 'none';
+    } else {
+        daysSelect.value = 'custom';
+        if (customInput) customInput.value = recDays;
+        if (customWrap) customWrap.style.display = 'flex';
+    }
+}
+
+function handlePlannerDaysChange() {
+    const daysSelect = document.getElementById('plannerDays');
+    const customWrap = document.getElementById('plannerCustomDaysWrap');
+    const customInput = document.getElementById('plannerCustomDays');
+    const isCustom = daysSelect && daysSelect.value === 'custom';
+    if (customWrap) customWrap.style.display = isCustom ? 'flex' : 'none';
+    if (isCustom && customInput) customInput.focus();
+    updateCoursePlanner();
 }
 
 function selectPlannerProduct(prodId) {
@@ -218,6 +401,7 @@ function selectPlannerProduct(prodId) {
     document.getElementById('plannerPickerDropdown').classList.remove('open');
     document.getElementById('plannerPickerBtn').classList.remove('open');
     populatePlannerDoseOptions(product);
+    applyRecommendedCourseDays(product);
     updateCoursePlanner();
 }
 
@@ -230,6 +414,14 @@ document.addEventListener('click', function (e) {
 });
 
 function initCoursePlanner() {
+    const startEl = document.getElementById('plannerStartDate');
+    if (startEl && !startEl.value) {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        startEl.value = `${yyyy}-${mm}-${dd}`;
+    }
     const products = initInventoryCommon();
     if (products.length > 0) {
         selectPlannerProduct(products[0].id);
@@ -248,7 +440,11 @@ function updateCoursePlanner() {
 
     const people = parseInt(document.getElementById('plannerPeople').value, 10) || 1;
     const dailyDose = parseFloat(document.getElementById('plannerDailyDose').value) || profile.defaultDose || 1;
-    const days = parseInt(document.getElementById('plannerDays').value, 10) || 90;
+    const daysVal = document.getElementById('plannerDays').value;
+    const customDaysRaw = parseInt(document.getElementById('plannerCustomDays')?.value, 10);
+    const days = daysVal === 'custom'
+        ? Math.min(365, Math.max(1, isNaN(customDaysRaw) ? 30 : customDaysRaw))
+        : (parseInt(daysVal, 10) || 90);
     const unitsPerBox = profile.totalUnits || 60;
     const unitName = profile.unit || 'viên';
     const boxLabel = profile.boxLabel || 'hộp';
@@ -282,7 +478,7 @@ function updateCoursePlanner() {
     }
     const usageEl = document.getElementById('plannerUsageBox');
     if (usageEl) {
-        usageEl.innerHTML = `<strong>Cách dùng NSX:</strong> ${product.usage || 'Theo hướng dẫn in trên bao bì sản phẩm.'}`;
+        usageEl.innerHTML = `<strong>Cách dùng:</strong> ${product.usage || 'Theo hướng dẫn in trên bao bì sản phẩm.'}`;
     }
     const warningEl = document.getElementById('plannerWarningBox');
     if (warningEl) {
@@ -290,7 +486,7 @@ function updateCoursePlanner() {
         if (profile.maxCourseDays && days > profile.maxCourseDays) {
             warnings.push(`Lưu ý liệu trình: ${profile.courseNote || `Chỉ nên dùng liên tục tối đa ${profile.maxCourseDays} ngày/đợt.`}`);
         } else if (profile.courseNote) {
-            warnings.push(`Lưu ý NSX: ${profile.courseNote}`);
+            warnings.push(`Lưu ý: ${profile.courseNote}`);
         }
         if (hasShelfCap) {
             warnings.push(`Do hạn dùng sau mở nắp là ${profile.openShelfLifeDays} ngày/${boxLabel}, số ${boxLabel} đã được tính theo chu kỳ mở nắp thay vì dùng cạn thể tích.`);
@@ -303,9 +499,8 @@ function updateCoursePlanner() {
         }
     }
 
-    latestCoursePlan = { product, boxesNeeded, boxLabel, bestVoucher };
-
     const remindDays = Math.max(1, effectiveDaysPerBox - 3);
+    latestCoursePlan = { product, boxesNeeded, boxLabel, bestVoucher, effectiveDaysPerBox, remindDays, days };
     const surplusDays = totalCoveredDays - days;
 
     document.getElementById('plannerBoxBadge').textContent = `Cần ${boxesNeeded} ${boxLabel}`;
@@ -369,6 +564,8 @@ function addPlannedCourseToCart() {
     showSiteToast(`Đã thêm liệu trình ${boxesNeeded} ${boxLabel} "${product.name}" vào giỏ hàng.`);
 }
 
+
+
 function renderHeroShowcases() {
     const products = initInventoryCommon();
     const groups = [
@@ -392,12 +589,13 @@ function renderHeroShowcases() {
 
 document.addEventListener('DOMContentLoaded', function() {
     renderHeroShowcases();
-    renderHomeCategories();
-    renderHomeProductTabs();
-    renderFeaturedProducts();
     renderSpotlightProducts();
     renderHomeVouchers();
     renderHotDealsProducts();
+    renderHomeProductTabs();
+    renderFeaturedProducts();
+    renderNewArrivalsProducts();
     renderRecentlyViewed();
     initCoursePlanner();
+    bindHomeCarouselListeners();
 });

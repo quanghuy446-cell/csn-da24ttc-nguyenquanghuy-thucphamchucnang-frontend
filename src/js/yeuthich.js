@@ -8,7 +8,7 @@ function renderFavorites() {
                 <div class="bg-white p-5 rounded border text-center">
                     <h5 class="text-dark fw-bold mb-2">Vui lòng đăng nhập để xem danh sách yêu thích</h5>
                     <p class="small text-muted mb-3">Danh sách sản phẩm yêu thích được lưu riêng biệt theo từng tài khoản khách hàng.</p>
-                    <a href="dangnhap.html" class="btn btn-success btn-sm fw-bold px-4">Đăng nhập ngay</a>
+                    <a href="${getLoginUrlWithRedirect()}" class="btn btn-success btn-sm fw-bold px-4">Đăng nhập ngay</a>
                 </div>
             </div>
         `;
@@ -29,7 +29,7 @@ function renderFavorites() {
             <div class="col-12">
                 <div class="bg-white p-5 rounded border text-center">
                     <h5 class="text-muted mb-2">Danh sách yêu thích của bạn đang trống</h5>
-                    <p class="small text-muted mb-3">Hãy rê chuột vào sản phẩm bạn thích và nhấn biểu tượng trái tim để lưu lại nhé.</p>
+                    <p class="small text-muted mb-3">Nhấn vào biểu tượng trái tim trên sản phẩm để lưu vào danh sách yêu thích.</p>
                     <a href="sanpham.html" class="btn btn-success btn-sm fw-bold">Xem sản phẩm ngay</a>
                 </div>
             </div>
@@ -47,7 +47,7 @@ function addAllFavoritesToCart() {
     favIds.forEach(id => {
         const prod = inventory.find(p => p.id === id);
         if (prod && (parseInt(prod.stock) || 0) > 0) {
-            if (quickAddToCartCommon(id)) addedCount++;
+            if (quickAddToCartCommon(id, null, { silent: true })) addedCount++;
         }
     });
     if (addedCount > 0) {
@@ -58,10 +58,18 @@ function addAllFavoritesToCart() {
 }
 
 function clearAllFavorites() {
-    saveFavorites([]);
-    renderFavorites();
-    renderCommonAuthHeader();
-    showSiteToast('Đã xóa toàn bộ danh sách yêu thích.');
+    if (getFavorites().length === 0) return;
+    showSiteConfirm(
+        'Xóa danh sách yêu thích',
+        'Bạn có chắc muốn bỏ yêu thích toàn bộ sản phẩm trong danh sách không?',
+        'Xóa tất cả',
+        () => {
+            saveFavorites([]);
+            renderFavorites();
+            renderCommonAuthHeader();
+            showSiteToast('Đã xóa toàn bộ danh sách yêu thích.');
+        }
+    );
 }
 
 document.addEventListener('DOMContentLoaded', renderFavorites);

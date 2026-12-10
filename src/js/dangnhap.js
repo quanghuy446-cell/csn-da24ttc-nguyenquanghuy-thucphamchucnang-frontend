@@ -1,6 +1,16 @@
 const EYE_OPEN_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
 const EYE_CLOSED_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
 
+const REG_PROVINCE_API_V2 = 'https://provinces.open-api.vn/api/v2';
+let regProvincesCache = [];
+const regWardsCache = {};
+const regLocState = {
+    tab: 'province',
+    provinceCode: '',
+    provinceName: '',
+    wardCode: '',
+    wardName: ''
+};
 let loginCaptchaCode = '';
 let adminCaptchaCode = '';
 let forgotCaptchaCode = '';
@@ -144,11 +154,11 @@ function startOtpCountdown() {
 async function issueForgotOtpReal() {
     const cfg = getEmailOtpConfig();
     if (!cfg.publicKey || !cfg.serviceId || !cfg.templateId) {
-        showError('Chưa điền khóa EmailJS (publicKey, serviceId, templateId) trong tệp src/cauhinh-email.js nên chưa thể gửi OTP về email thật.');
+        showError('Hệ thống gửi mã OTP qua email tạm thời chưa khả dụng. Vui lòng thử lại sau hoặc liên hệ hotline 0914 636 372.');
         return false;
     }
     if (typeof emailjs === 'undefined') {
-        showError('Không tải được thư viện EmailJS. Vui lòng kiểm tra kết nối mạng và thử lại.');
+        showError('Không thể kết nối dịch vụ gửi mã OTP. Vui lòng kiểm tra kết nối mạng và thử lại.');
         return false;
     }
 
@@ -179,8 +189,7 @@ async function issueForgotOtpReal() {
         return true;
     } catch (err) {
         console.error('EmailJS OTP error:', err);
-        const detail = (err && (err.text || err.message)) ? ` (${err.status || ''} ${err.text || err.message})` : '';
-        showError('Gửi email OTP thất bại' + detail + '. Vui lòng kiểm tra lại cấu hình EmailJS.');
+        showError('Không thể gửi mã OTP lúc này. Vui lòng thử lại sau ít phút hoặc liên hệ hotline 0914 636 372.');
         return false;
     }
 }
@@ -214,6 +223,18 @@ function resetForgotFlow() {
     generateForgotCaptcha();
 }
 
+function syncAuthModeUrl(type) {
+    try {
+        const url = new URL(window.location.href);
+        if (type === 'admin' || type === 'register' || type === 'forgot') {
+            url.searchParams.set('mode', type);
+        } else {
+            url.searchParams.delete('mode');
+        }
+        window.history.replaceState(null, '', url.toString());
+    } catch (_) {}
+}
+
 function switchForm(type) {
     hideMessages();
     document.getElementById('loginSection').style.display = 'none';
@@ -224,6 +245,7 @@ function switchForm(type) {
     const tabAdm = document.getElementById('tabBtnAdmin');
     if (tabCus) tabCus.classList.toggle('active', type !== 'admin');
     if (tabAdm) tabAdm.classList.toggle('active', type === 'admin');
+    syncAuthModeUrl(type);
 
     if (type === 'admin') {
         document.getElementById('adminLoginSection').style.display = 'block';
@@ -231,6 +253,7 @@ function switchForm(type) {
         generateAdminCaptcha();
     } else if (type === 'register') {
         document.getElementById('registerSection').style.display = 'block';
+        loadRegProvincesV2();
     } else if (type === 'forgot') {
         document.getElementById('forgotSection').style.display = 'block';
         resetForgotFlow();
@@ -341,8 +364,8 @@ function handleForgotStep3(e) {
     const newPass = document.getElementById('forgotNewPass').value;
     const confirmPass = document.getElementById('forgotConfirmPass').value;
 
-    if (newPass.length < 6) {
-        showError('Mật khẩu mới phải có tối thiểu 6 ký tự.');
+    if (newPass.trim().length < 6 || /\s/.test(newPass)) {
+        showError('Mật khẩu mới phải có tối thiểu 6 ký tự và không chứa khoảng trắng.');
         return;
     }
     if (newPass !== confirmPass) {
@@ -364,11 +387,189 @@ function handleForgotStep3(e) {
     showSuccess('Đặt lại mật khẩu thành công. Bạn có thể đăng nhập ngay.');
 }
 
+function normalizeRegLocText(str) {
+    return (str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd');
+}
+
+function updateRegLocTriggerText() {
+    const trigger = document.getElementById('regLocTrigger');
+    const textEl = document.getElementById('regLocText');
+    if (!trigger || !textEl) return;
+    if (regLocState.provinceName && regLocState.wardName) {
+        textEl.textContent = `${regLocState.wardName}, ${regLocState.provinceName}`;
+        trigger.classList.remove('is-placeholder');
+    } else if (regLocState.provinceName) {
+        textEl.textContent = `${regLocState.provinceName} — chọn Phường/Xã`;
+        trigger.classList.remove('is-placeholder');
+    } else {
+        textEl.textContent = 'Tỉnh/TP, Phường/Xã';
+        trigger.classList.add('is-placeholder');
+    }
+}
+
+function closeRegLocPanel() {
+    const panel = document.getElementById('regLocPanel');
+    const trigger = document.getElementById('regLocTrigger');
+    if (panel) panel.classList.remove('open');
+    if (trigger) trigger.classList.remove('open');
+}
+
+async function toggleRegLocPanel() {
+    const panel = document.getElementById('regLocPanel');
+    const trigger = document.getElementById('regLocTrigger');
+    if (!panel || !trigger) return;
+    const willOpen = !panel.classList.contains('open');
+    if (!willOpen) {
+        closeRegLocPanel();
+        return;
+    }
+    panel.classList.add('open');
+    trigger.classList.add('open');
+    const searchEl = document.getElementById('regLocSearch');
+    if (searchEl) searchEl.value = '';
+    if (regProvincesCache.length === 0) {
+        await loadRegProvincesV2();
+    }
+    renderRegLocList('');
+    if (searchEl) setTimeout(() => searchEl.focus(), 40);
+}
+
+function switchRegLocTab(tab) {
+    if (tab === 'ward' && !regLocState.provinceCode) return;
+    regLocState.tab = tab;
+    const tabProv = document.getElementById('regTabProvince');
+    const tabWard = document.getElementById('regTabWard');
+    if (tabProv) tabProv.classList.toggle('active', tab === 'province');
+    if (tabWard) tabWard.classList.toggle('active', tab === 'ward');
+    const searchEl = document.getElementById('regLocSearch');
+    if (searchEl) searchEl.value = '';
+    renderRegLocList('');
+}
+
+function renderRegLocList(keyword) {
+    const listEl = document.getElementById('regLocList');
+    if (!listEl) return;
+    const kw = normalizeRegLocText((keyword || '').trim());
+    const items = regLocState.tab === 'province'
+        ? regProvincesCache
+        : (regWardsCache[regLocState.provinceCode] || []);
+
+    if (items.length === 0) {
+        listEl.innerHTML = '<div class="text-muted small text-center py-3">Đang tải danh sách...</div>';
+        return;
+    }
+
+    const filtered = kw
+        ? items.filter(item => normalizeRegLocText(item.name).includes(kw))
+        : items;
+
+    if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="text-muted small text-center py-3">Không tìm thấy kết quả phù hợp.</div>';
+        return;
+    }
+
+    const selectedCode = regLocState.tab === 'province' ? regLocState.provinceCode : regLocState.wardCode;
+    listEl.innerHTML = filtered.map(item => {
+        const codeStr = String(item.code);
+        const isSel = codeStr === String(selectedCode);
+        const fn = regLocState.tab === 'province' ? 'selectRegProvince' : 'selectRegWard';
+        const safeName = String(item.name).replace(/'/g, "\\'");
+        return `<button type="button" class="ck-loc-item${isSel ? ' selected' : ''}" onclick="${fn}('${codeStr}', '${safeName}')">${item.name}</button>`;
+    }).join('');
+}
+
+async function selectRegProvince(code, name) {
+    regLocState.provinceCode = String(code);
+    regLocState.provinceName = name;
+    regLocState.wardCode = '';
+    regLocState.wardName = '';
+    const tabWard = document.getElementById('regTabWard');
+    if (tabWard) tabWard.disabled = false;
+    updateRegLocTriggerText();
+    switchRegLocTab('ward');
+    await loadRegWardsByProvince(code);
+    renderRegLocList('');
+}
+
+function selectRegWard(code, name) {
+    regLocState.wardCode = String(code);
+    regLocState.wardName = name;
+    updateRegLocTriggerText();
+    closeRegLocPanel();
+}
+
+function resetRegLocationPicker() {
+    regLocState.tab = 'province';
+    regLocState.provinceCode = '';
+    regLocState.provinceName = '';
+    regLocState.wardCode = '';
+    regLocState.wardName = '';
+    const tabProv = document.getElementById('regTabProvince');
+    const tabWard = document.getElementById('regTabWard');
+    if (tabProv) tabProv.classList.add('active');
+    if (tabWard) {
+        tabWard.classList.remove('active');
+        tabWard.disabled = true;
+    }
+    const searchEl = document.getElementById('regLocSearch');
+    if (searchEl) searchEl.value = '';
+    updateRegLocTriggerText();
+    closeRegLocPanel();
+}
+
+async function loadRegProvincesV2() {
+    const errEl = document.getElementById('regApiError');
+    if (regProvincesCache.length > 0) return;
+    try {
+        if (errEl) errEl.style.display = 'none';
+        const res = await fetch(`${REG_PROVINCE_API_V2}/p/`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const provinces = await res.json();
+        regProvincesCache = Array.isArray(provinces) ? provinces : [];
+    } catch (err) {
+        if (errEl) {
+            errEl.textContent = 'Không thể tải danh sách Tỉnh/Thành phố, vui lòng kiểm tra kết nối mạng.';
+            errEl.style.display = 'block';
+        }
+    }
+}
+
+async function loadRegWardsByProvince(provinceCode) {
+    const errEl = document.getElementById('regApiError');
+    if (errEl) errEl.style.display = 'none';
+    if (!provinceCode) return;
+    if (Array.isArray(regWardsCache[provinceCode]) && regWardsCache[provinceCode].length > 0) return;
+    try {
+        let wards = [];
+        const res = await fetch(`${REG_PROVINCE_API_V2}/p/${provinceCode}?depth=2`);
+        if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data.wards)) wards = data.wards;
+        }
+        if (wards.length === 0) {
+            const resW = await fetch(`${REG_PROVINCE_API_V2}/w/?province=${provinceCode}`);
+            if (resW.ok) wards = await resW.json();
+        }
+        regWardsCache[provinceCode] = Array.isArray(wards) ? wards : [];
+    } catch (err) {
+        if (errEl) {
+            errEl.textContent = 'Không thể tải danh sách Phường/Xã, vui lòng thử lại.';
+            errEl.style.display = 'block';
+        }
+    }
+}
+
 function handleRegister(e) {
     e.preventDefault();
     hideMessages();
     const name = document.getElementById('regName').value.trim();
+    const phone = (document.getElementById('regPhone')?.value || '').replace(/\s+/g, '');
     const email = document.getElementById('regEmail').value.trim().toLowerCase();
+    const street = (document.getElementById('regStreetAddress')?.value || '').trim();
     const pass = document.getElementById('regPass').value;
     const confirmPass = document.getElementById('regConfirmPass').value;
 
@@ -376,12 +577,20 @@ function handleRegister(e) {
         showError('Vui lòng nhập họ và tên hợp lệ.');
         return;
     }
+    if (!isValidVietnamPhone10(phone)) {
+        showError('Vui lòng nhập số điện thoại hợp lệ (10 số, bắt đầu bằng 0).');
+        return;
+    }
     if (!isValidEmailStrict(email)) {
         showError('Vui lòng nhập email hợp lệ.');
         return;
     }
-    if (pass.length < 6) {
-        showError('Mật khẩu phải có tối thiểu 6 ký tự.');
+    if (street.length < 5 || !regLocState.provinceCode || !regLocState.wardCode) {
+        showError('Vui lòng nhập địa chỉ cụ thể (tối thiểu 5 ký tự) và chọn đầy đủ Tỉnh/Thành phố, Phường/Xã.');
+        return;
+    }
+    if (pass.trim().length < 6 || /\s/.test(pass)) {
+        showError('Mật khẩu phải có tối thiểu 6 ký tự và không chứa khoảng trắng.');
         return;
     }
     if (pass !== confirmPass) {
@@ -396,16 +605,34 @@ function handleRegister(e) {
         return;
     }
 
-    users.push({ username: name, email: email, password: pass, role: 'customer', provider: 'local' });
+    const provinceName = regLocState.provinceName;
+    const wardName = regLocState.wardName;
+    users.push({
+        username: name,
+        email: email,
+        phone: phone,
+        provinceCode: regLocState.provinceCode,
+        provinceName: provinceName,
+        wardCode: regLocState.wardCode,
+        wardName: wardName,
+        street: street,
+        address: `${street}, ${wardName}, ${provinceName}`,
+        password: pass,
+        role: 'customer',
+        provider: 'local'
+    });
     localStorage.setItem('usersList', JSON.stringify(users));
 
     document.getElementById('regName').value = '';
+    if (document.getElementById('regPhone')) document.getElementById('regPhone').value = '';
     document.getElementById('regEmail').value = '';
+    if (document.getElementById('regStreetAddress')) document.getElementById('regStreetAddress').value = '';
+    resetRegLocationPicker();
     document.getElementById('regPass').value = '';
     document.getElementById('regConfirmPass').value = '';
     document.getElementById('loginEmail').value = email;
     switchForm('login');
-    showSuccess('Đăng ký tài khoản thành công. Bạn có thể đăng nhập ngay.');
+    showSuccess('Đăng ký tài khoản thành công! Thông tin giao hàng của bạn đã được lưu sẵn vào tài khoản.');
 }
 
 function handleLogin(e) {
@@ -441,7 +668,17 @@ function handleLogin(e) {
         localStorage.setItem('userRole', 'customer');
         localStorage.setItem('username', validUser.username);
         localStorage.setItem('userEmail', validUser.email.toLowerCase());
-        window.location.href = '../../index.html';
+        const redirectRaw = new URLSearchParams(window.location.search).get('redirect') || '';
+        let targetUrl = '../../index.html';
+        if (redirectRaw) {
+            try {
+                const parsed = new URL(redirectRaw, window.location.href);
+                if (parsed.origin === window.location.origin && !/dangnhap\.html|quantri\.html/i.test(parsed.pathname)) {
+                    targetUrl = parsed.href;
+                }
+            } catch (_) {}
+        }
+        window.location.href = targetUrl;
     } else {
         showError('Email hoặc mật khẩu không chính xác.');
         document.getElementById('loginCaptcha').value = '';
@@ -482,9 +719,19 @@ function handleAdminLogin(e) {
 
 document.addEventListener('DOMContentLoaded', function() {
     initEyeButtons();
+    document.addEventListener('click', function (e) {
+        const wrap = document.getElementById('regLocWrap');
+        if (wrap && !wrap.contains(e.target)) {
+            closeRegLocPanel();
+        }
+    });
     const mode = new URLSearchParams(window.location.search).get('mode');
     if (mode === 'admin') {
         switchForm('admin');
+    } else if (mode === 'register') {
+        switchForm('register');
+    } else if (mode === 'forgot') {
+        switchForm('forgot');
     } else {
         generateLoginCaptcha();
     }

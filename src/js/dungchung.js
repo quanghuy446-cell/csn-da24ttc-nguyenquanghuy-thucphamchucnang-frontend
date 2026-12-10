@@ -195,10 +195,13 @@ function renderProductCardHtml(item, options = {}) {
         ? renderCardRatingHtml(item.id)
         : `<span class="text-muted" style="font-size: 0.78rem;">${item.packaging || 'Chính hãng'}</span>`;
 
+    const isNewLaunch = Boolean(item.isNew || options.showNewBadge);
+    const newBadgeHtml = isNewLaunch ? `<span class="new-launch-badge">Mới ra mắt</span>` : '';
     return `
         <div class="${colClass}">
             <div class="product-card">
                 <div class="product-img-wrap">
+                    ${newBadgeHtml}
                     <a href="${pageUrl(`chitiet.html?id=${encodeURIComponent(item.id)}`)}" class="d-flex align-items-center justify-content-center w-100 h-100 text-decoration-none">
                         <img src="${item.img}" alt="${item.name}" loading="lazy">
                     </a>
@@ -238,13 +241,13 @@ function syncCardCartBadges(prodId, newQty) {
     });
 }
 
-function quickAddToCartCommon(prodId, event) {
+function quickAddToCartCommon(prodId, event, options = {}) {
     if (event) {
         event.preventDefault();
         event.stopPropagation();
     }
     if (localStorage.getItem('isLoggedIn') !== 'true') {
-        showSiteToast('Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng!', true);
+        showLoginRequiredToast('Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng.');
         return false;
     }
     const products = initInventoryCommon();
@@ -280,7 +283,9 @@ function quickAddToCartCommon(prodId, event) {
     saveCartItems(cartItems);
     syncCardCartBadges(prodId, nextQty);
     renderCommonAuthHeader();
-    showAddToCartPopup(prod, nextQty);
+    if (!options.silent) {
+        showAddToCartPopup(prod, nextQty);
+    }
     return true;
 }
 
@@ -379,7 +384,7 @@ function toggleFavoriteCommon(prodId, event, onAfterChange) {
         event.stopPropagation();
     }
     if (localStorage.getItem('isLoggedIn') !== 'true') {
-        showSiteToast('Vui lòng đăng nhập để lưu sản phẩm yêu thích!', true);
+        showLoginRequiredToast('Vui lòng đăng nhập để lưu sản phẩm yêu thích.');
         return false;
     }
     let favs = getFavorites();
@@ -470,7 +475,7 @@ const VOUCHERS_LIST = [
         expiry: '2026-12-31',
         firstOrderOnly: false,
         onePerUser: true,
-        desc: 'Giảm 100.000đ cho đơn hàng từ 1.000.000đ (1 lần/tài khoản)'
+        desc: 'Giảm 100.000đ cho đơn hàng từ 1.000.000đ, áp dụng 1 lần mỗi tài khoản'
     }
 ];
 
@@ -555,7 +560,7 @@ function evaluateVoucher(code, subTotal, baseShippingFee = null) {
             totalSavings: 0,
             missingAmount: missing,
             reason: 'min_order',
-            message: `Mua thêm ${missing.toLocaleString('vi-VN')}đ để dùng mã ${voucher.code} (đơn từ ${voucher.minOrder.toLocaleString('vi-VN')}đ).`
+            message: `Mua thêm ${missing.toLocaleString('vi-VN')}đ để dùng mã ${voucher.code} cho đơn từ ${voucher.minOrder.toLocaleString('vi-VN')}đ.`
         };
     }
 
@@ -571,7 +576,7 @@ function evaluateVoucher(code, subTotal, baseShippingFee = null) {
                 totalSavings: 0,
                 missingAmount: 0,
                 reason: 'already_freeship',
-                message: 'Đơn hàng đã được miễn phí vận chuyển (từ 500.000đ), hãy chọn mã giảm giá tiền hàng.'
+                message: 'Đơn hàng từ 500.000đ đã được miễn phí vận chuyển, hãy chọn mã giảm tiền hàng.'
             };
         }
         shippingDiscount = Math.min(voucher.value, shipFee);
@@ -633,20 +638,23 @@ function ensureVoucherPickerModal() {
             <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
                 <div class="modal-content border-0 shadow-lg rounded-4">
                     <div class="modal-header bg-success text-white border-0 py-3 px-4 rounded-top-4">
-                        <h6 class="modal-title fw-bold m-0">Chọn An Tâm Mart Voucher</h6>
+                        <h6 class="modal-title fw-bold m-0">Chọn mã giảm giá</h6>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
                     </div>
                     <div class="modal-body p-3 p-md-4 bg-light" style="max-height: 64vh; overflow-y: auto; -webkit-overflow-scrolling: touch;">
                         <div class="bg-white p-2 rounded-3 border mb-3">
                             <div class="input-group input-group-sm">
-                                <input type="text" id="voucherModalManualInput" class="form-control text-uppercase border-0" placeholder="Nhập mã giảm giá (VD: SUCKHOE10, GIAM50K...)">
+                                <input type="text" id="voucherModalManualInput" class="form-control text-uppercase border-0" placeholder="Nhập mã giảm giá">
                                 <button type="button" class="btn btn-success fw-semibold px-3 rounded-2" onclick="applyManualVoucherFromModal()">Áp dụng</button>
                             </div>
                             <div id="voucherModalManualErr" class="small text-danger px-2 pt-1" style="display: none;"></div>
                         </div>
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="small fw-bold text-secondary">Danh sách ưu đãi khả dụng</span>
-                            <span class="small text-muted" id="voucherModalOrderHint"></span>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <span class="small fw-bold text-secondary">Danh sách ưu đãi</span>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="small text-muted" id="voucherModalOrderHint"></span>
+                                <button type="button" id="voucherModalPickBestBtn" class="btn btn-outline-success btn-sm py-0 px-2 fw-semibold" style="font-size: 11px; display: none;" onclick="pickBestVoucherFromModal()">Chọn mã giảm nhiều nhất</button>
+                            </div>
                         </div>
                         <div id="voucherModalList" class="d-flex flex-column gap-2"></div>
                     </div>
@@ -663,9 +671,16 @@ function ensureVoucherPickerModal() {
     modalEl.addEventListener('hidden.bs.modal', unlockBodyScrollIfNoModal);
 }
 
+function pickBestVoucherFromModal() {
+    const { subTotal, shippingFee } = voucherPickerContext;
+    const best = getBestVoucherForAmount(subTotal, shippingFee);
+    if (best) selectVoucherFromModal(best.voucher.code);
+}
+
 function renderVoucherPickerList() {
     const listEl = document.getElementById('voucherModalList');
     const hintEl = document.getElementById('voucherModalOrderHint');
+    const bestBtn = document.getElementById('voucherModalPickBestBtn');
     if (!listEl) return;
     const { subTotal, shippingFee } = voucherPickerContext;
     if (hintEl) hintEl.textContent = `Tạm tính: ${subTotal.toLocaleString('vi-VN')}đ`;
@@ -673,6 +688,9 @@ function renderVoucherPickerList() {
     const appliedCode = getAppliedVoucherCode();
     const best = getBestVoucherForAmount(subTotal, shippingFee);
     const bestCode = best ? best.voucher.code : '';
+    if (bestBtn) {
+        bestBtn.style.display = (best && appliedCode !== bestCode) ? 'inline-block' : 'none';
+    }
 
     const evaluated = VOUCHERS_LIST.map(v => ({
         v,
@@ -696,7 +714,7 @@ function renderVoucherPickerList() {
                 ? `<button type="button" class="btn btn-outline-danger btn-sm fw-semibold text-nowrap py-1 px-2" style="font-size: 11px;" onclick="selectVoucherFromModal('')">Bỏ chọn</button>`
                 : `<button type="button" class="btn btn-success btn-sm fw-semibold text-nowrap py-1 px-3" style="font-size: 11px;" onclick="selectVoucherFromModal('${v.code}')">Áp dụng</button>`;
         } else {
-            actionHtml = `<span class="badge bg-secondary-subtle text-secondary text-nowrap" style="font-size: 10px;">Chưa đủ ĐK</span>`;
+            actionHtml = `<span class="badge bg-secondary-subtle text-secondary text-nowrap" style="font-size: 10px;">Chưa đủ điều kiện</span>`;
         }
 
         let statusHtml = '';
@@ -1420,31 +1438,31 @@ function upgradeLogosAndFooters() {
                 <div class="row g-4 pb-4 footer-divider">
                     <div class="col-lg-4 col-md-6">
                         <a href="${pageUrl('index.html')}" class="logo-text mb-3 d-inline-flex">${getBrandLogoMarkup()}</a>
-                        <p class="small footer-desc mb-3">${SITE_BRAND.name} chuyên cung cấp thực phẩm chức năng, vitamin và sản phẩm chăm sóc sức khỏe chính hãng với nguồn gốc minh bạch.</p>
-                        <div class="footer-slogan-pill mb-3">${SITE_BRAND.slogan}</div>
+                        <p class="small footer-desc mb-3">Cửa hàng thực phẩm bảo vệ sức khỏe và vitamin chính hãng tại Trà Vinh, hỗ trợ giao hàng toàn quốc.</p>
                         <ul class="list-unstyled small mb-0 footer-contact-list">
-                            <li class="mb-1">Hotline: <a href="tel:${SITE_BRAND.phone}" class="fw-semibold">${SITE_BRAND.phone}</a></li>
+                            <li class="mb-1">Hotline: <a href="tel:${SITE_BRAND.phone}" class="fw-semibold">0914 636 372</a></li>
                             <li class="mb-1">Email: <a href="mailto:${SITE_BRAND.email}" class="fw-semibold">${SITE_BRAND.email}</a></li>
-                            <li>Địa chỉ: <span>${SITE_BRAND.address}</span></li>
+                            <li>Địa chỉ: <span>68 Phạm Ngũ Lão, Phường 1, TP. Trà Vinh</span></li>
                         </ul>
                     </div>
                     <div class="col-lg-4 col-md-6">
-                        <h6 class="footer-heading mb-3">DANH MỤC</h6>
+                        <h6 class="footer-heading mb-3">Danh mục sản phẩm</h6>
                         <ul class="list-unstyled small mb-0 footer-links">
                             <li class="mb-1"><a href="${pageUrl('sanpham.html')}">Tất cả sản phẩm</a></li>
                             ${footerCatLinks}
                         </ul>
                     </div>
                     <div class="col-lg-4 col-md-6">
-                        <h6 class="footer-heading mb-3">CHÍNH SÁCH VÀ HỖ TRỢ</h6>
+                        <h6 class="footer-heading mb-3">Hỗ trợ khách hàng</h6>
                         <ul class="list-unstyled small mb-0 footer-links">
-                            <li class="mb-2"><a href="${pageUrl('gioithieu.html')}">Về chúng tôi</a></li>
+                            <li class="mb-2"><a href="${pageUrl('gioithieu.html')}">Giới thiệu</a></li>
                             <li class="mb-2"><a href="${pageUrl('donhang.html')}">Đơn hàng của tôi</a></li>
-                            <li class="mb-2"><a href="${pageUrl('chinhsach-doitra.html')}">Chính sách đổi trả</a></li>
-                            <li class="mb-2"><a href="${pageUrl('chinhsach-vanchuyen.html')}">Chính sách vận chuyển</a></li>
-                            <li class="mb-2"><a href="${pageUrl('chinhsach-baomat.html')}">Chính sách bảo mật</a></li>
-                            <li class="mb-2"><a href="${pageUrl('chinhsach-thanhtoan.html')}">Chính sách thanh toán</a></li>
-                            <li><a href="${pageUrl('lienhe.html')}">Liên hệ và Hỗ trợ</a></li>
+                            <li class="mb-2"><a href="${pageUrl('chinhsach.html')}">Chính sách cửa hàng</a></li>
+                            <li class="mb-2"><a href="${pageUrl('chinhsach-doitra.html')}">Đổi trả &amp; hoàn tiền</a></li>
+                            <li class="mb-2"><a href="${pageUrl('chinhsach-vanchuyen.html')}">Giao hàng &amp; vận chuyển</a></li>
+                            <li class="mb-2"><a href="${pageUrl('chinhsach-thanhtoan.html')}">Hướng dẫn thanh toán</a></li>
+                            <li class="mb-2"><a href="${pageUrl('chinhsach-baomat.html')}">Bảo mật thông tin</a></li>
+                            <li><a href="${pageUrl('lienhe.html')}">Liên hệ</a></li>
                         </ul>
                     </div>
                 </div>
@@ -1473,7 +1491,7 @@ function renderCommonAuthHeader() {
     if (!isLoggedIn) {
         localStorage.setItem('cart_qty', 0);
         authContainer.innerHTML = `
-            <a href="${pageUrl('dangnhap.html')}" class="btn btn-success btn-sm px-3 py-2 fw-semibold rounded-pill d-inline-flex align-items-center gap-2">
+            <a href="${getLoginUrlWithRedirect()}" class="btn btn-success btn-sm px-3 py-2 fw-semibold rounded-pill d-inline-flex align-items-center gap-2">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                 <span>Đăng nhập</span>
             </a>
@@ -1542,6 +1560,13 @@ function renderCommonAuthHeader() {
     `;
 }
 
+function getLoginUrlWithRedirect(targetUrl) {
+    const base = pageUrl('dangnhap.html');
+    const current = String(targetUrl || window.location.href || '');
+    if (!current || /dangnhap\.html/i.test(current)) return base;
+    return `${base}?redirect=${encodeURIComponent(current)}`;
+}
+
 function showSiteToast(msg, isError = false) {
     document.querySelectorAll('.site-toast').forEach(el => el.remove());
     const t = document.createElement('div');
@@ -1551,6 +1576,55 @@ function showSiteToast(msg, isError = false) {
     setTimeout(() => { t.remove(); }, 3000);
 }
 
+function showLoginRequiredToast(msg) {
+    document.querySelectorAll('.site-toast').forEach(el => el.remove());
+    const t = document.createElement('div');
+    t.className = 'site-toast toast-error d-flex align-items-center gap-3';
+    t.innerHTML = `<span>${msg}</span><a href="${getLoginUrlWithRedirect()}" class="btn btn-light btn-sm fw-bold text-danger px-2 py-1 text-nowrap" style="font-size: 12px;">Đăng nhập</a>`;
+    document.body.appendChild(t);
+    setTimeout(() => { t.remove(); }, 4500);
+}
+
+let pendingSiteConfirmCb = null;
+
+function showSiteConfirm(title, message, confirmLabel, onConfirm) {
+    let modalEl = document.getElementById('siteConfirmModal');
+    if (!modalEl) {
+        const wrap = document.createElement('div');
+        wrap.innerHTML = `
+            <div class="modal fade" id="siteConfirmModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-sm">
+                    <div class="modal-content border-0 shadow-lg rounded-4">
+                        <div class="modal-header border-bottom py-3">
+                            <h6 class="modal-title fw-bold text-dark" id="siteConfirmTitle"></h6>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                        </div>
+                        <div class="modal-body small text-secondary" id="siteConfirmMessage"></div>
+                        <div class="modal-footer border-0 pt-0 d-flex gap-2">
+                            <button type="button" class="btn btn-light btn-sm flex-fill fw-semibold" data-bs-dismiss="modal">Hủy</button>
+                            <button type="button" class="btn btn-danger btn-sm flex-fill fw-bold" id="siteConfirmOkBtn"></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        modalEl = wrap.firstElementChild;
+        document.body.appendChild(modalEl);
+        modalEl.addEventListener('hidden.bs.modal', unlockBodyScrollIfNoModal);
+        document.getElementById('siteConfirmOkBtn').addEventListener('click', () => {
+            const cb = pendingSiteConfirmCb;
+            pendingSiteConfirmCb = null;
+            bootstrap.Modal.getInstance(modalEl)?.hide();
+            if (typeof cb === 'function') cb();
+        });
+    }
+    document.getElementById('siteConfirmTitle').textContent = title || 'Xác nhận';
+    document.getElementById('siteConfirmMessage').textContent = message || '';
+    document.getElementById('siteConfirmOkBtn').textContent = confirmLabel || 'Xác nhận';
+    pendingSiteConfirmCb = onConfirm;
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+}
+
 function commonLogout() {
     localStorage.removeItem('isLoggedIn');
     localStorage.removeItem('userRole');
@@ -1558,6 +1632,95 @@ function commonLogout() {
     localStorage.removeItem('userEmail');
     showSiteToast('Đã đăng xuất tài khoản!');
     setTimeout(() => { window.location.href = pageUrl('index.html'); }, 700);
+}
+
+const VOICE_PHONETIC_FIXES = [
+    [/\bđào\b/gi, 'đau'],
+    [/\bđầu cá\b/gi, 'dầu cá'],
+    [/\bgiàu cá\b/gi, 'dầu cá'],
+    [/\bbổ nào\b/gi, 'bổ não'],
+    [/\bbộ não\b/gi, 'bổ não'],
+    [/\bbộ nào\b/gi, 'bổ não'],
+    [/\bdưỡng nào\b/gi, 'dưỡng não'],
+    [/\bxương cớp\b/gi, 'xương khớp'],
+    [/\bsương khớp\b/gi, 'xương khớp'],
+    [/\bvi ta min\b/gi, 'vitamin'],
+    [/\bvita min\b/gi, 'vitamin'],
+    [/\bô mê ga\b/gi, 'omega'],
+    [/\bo me ga\b/gi, 'omega'],
+    [/\bcô la gen\b/gi, 'collagen'],
+    [/\bco la gen\b/gi, 'collagen'],
+    [/\bcô la ghen\b/gi, 'collagen'],
+    [/\bcan xi\b/gi, 'canxi'],
+    [/\bglu co sa min\b/gi, 'glucosamine'],
+    [/\bmê la tô nin\b/gi, 'melatonin'],
+    [/\bmẹ bàu\b/gi, 'mẹ bầu'],
+    [/\bđể kháng\b/gi, 'đề kháng'],
+    [/\btiêu hoa\b/gi, 'tiêu hóa'],
+    [/\bthị lức\b/gi, 'thị lực'],
+    [/\bmất ngũ\b/gi, 'mất ngủ'],
+    [/\bdạ dầy\b/gi, 'dạ dày'],
+    [/\btim mạnh\b/gi, 'tim mạch'],
+    [/\bmen vi sin\b/gi, 'men vi sinh']
+];
+
+function applyVoicePhoneticFixes(text) {
+    let out = String(text || '').trim().replace(/[.?!,]+$/g, '');
+    VOICE_PHONETIC_FIXES.forEach(([pattern, replacement]) => {
+        out = out.replace(pattern, replacement);
+    });
+    return out.replace(/\s+/g, ' ').trim();
+}
+
+function pickBestVoiceTranscript(rawCandidates) {
+    const cleaned = [];
+    const seen = new Set();
+    const addCandidate = (str, baseBonus) => {
+        const t = String(str || '').trim().replace(/[.?!,]+$/g, '');
+        if (!t) return;
+        const key = t.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        cleaned.push({ text: t, baseBonus });
+    };
+
+    rawCandidates.forEach((raw, idx) => {
+        const fixed = applyVoicePhoneticFixes(raw);
+        addCandidate(fixed, idx === 0 ? 2 : 0);
+        addCandidate(raw, idx === 0 ? 1 : 0);
+    });
+
+    if (cleaned.length === 0) return '';
+    const products = initInventoryCommon();
+    const catalogTexts = products.map(p =>
+        normalizeSearchText(`${p.name || ''} ${p.brand || ''} ${p.category || ''} ${p.uses || ''} ${p.description || ''} ${p.origin || ''}`)
+    );
+
+    let best = cleaned[0].text;
+    let bestScore = -1;
+
+    cleaned.forEach(cand => {
+        const norm = normalizeSearchText(cand.text);
+        if (!norm) return;
+        let matchCount = 0;
+        for (let i = 0; i < catalogTexts.length; i++) {
+            if (catalogTexts[i].includes(norm)) matchCount++;
+        }
+        const words = norm.split(/\s+/).filter(Boolean);
+        let partialHits = 0;
+        if (matchCount === 0 && words.length > 1) {
+            for (let i = 0; i < catalogTexts.length; i++) {
+                if (words.every(w => catalogTexts[i].includes(w))) partialHits++;
+            }
+        }
+        const score = matchCount * 10 + partialHits * 5 + cand.baseBonus;
+        if (score > bestScore) {
+            bestScore = score;
+            best = cand.text;
+        }
+    });
+
+    return best;
 }
 
 function initHeaderVoiceSearch(searchInput, searchForm) {
@@ -1601,33 +1764,44 @@ function initHeaderVoiceSearch(searchInput, searchForm) {
         recognition = new SpeechRecognition();
         recognition.lang = 'vi-VN';
         recognition.interimResults = true;
-        recognition.maxAlternatives = 1;
+        recognition.maxAlternatives = 5;
         recognition.continuous = false;
 
-        let finalTranscript = '';
+        let finalSegments = [];
+        let latestCandidates = [];
 
         recognition.onstart = () => {
             isListening = true;
             micBtn.classList.add('is-listening');
             micBtn.title = 'Đang nghe... Nhấn để dừng';
-            searchInput.setAttribute('placeholder', 'Đang nghe... hãy nói tên sản phẩm');
+            searchInput.setAttribute('placeholder', 'Đang nghe... hãy nói tên sản phẩm hoặc triệu chứng');
             searchInput.focus();
             showSiteToast('Đang nghe giọng nói của bạn...');
         };
 
         recognition.onresult = (event) => {
-            let interim = '';
+            let interimCandidates = [];
             for (let i = event.resultIndex; i < event.results.length; i++) {
-                const text = event.results[i][0].transcript;
-                if (event.results[i].isFinal) {
-                    finalTranscript += text;
+                const res = event.results[i];
+                const alts = [];
+                for (let j = 0; j < res.length; j++) {
+                    if (res[j] && res[j].transcript) alts.push(res[j].transcript);
+                }
+                if (res.isFinal) {
+                    finalSegments.push(pickBestVoiceTranscript(alts));
                 } else {
-                    interim += text;
+                    interimCandidates = alts;
                 }
             }
-            const cleanText = (finalTranscript || interim).trim().replace(/[.?!,]+$/g, '');
-            if (cleanText) {
-                searchInput.value = cleanText;
+            const prefix = finalSegments.filter(Boolean).join(' ').trim();
+            if (interimCandidates.length > 0) {
+                latestCandidates = interimCandidates.map(c => (prefix ? `${prefix} ${c}` : c));
+            } else if (prefix) {
+                latestCandidates = [prefix];
+            }
+            const bestText = pickBestVoiceTranscript(latestCandidates);
+            if (bestText) {
+                searchInput.value = bestText;
                 searchInput.dispatchEvent(new Event('input', { bubbles: true }));
             }
         };
@@ -1637,14 +1811,15 @@ function initHeaderVoiceSearch(searchInput, searchForm) {
             if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
                 showSiteToast('Vui lòng cấp quyền micro cho trình duyệt để tìm kiếm bằng giọng nói.', true);
             } else if (event.error === 'no-speech') {
-                showSiteToast('Không nghe thấy giọng nói, bạn thử nói lại nhé.', true);
+                showSiteToast('Không nhận diện được giọng nói, vui lòng thử nói lại.', true);
             } else if (event.error !== 'aborted') {
                 showSiteToast('Không thể nhận diện giọng nói lúc này, vui lòng thử lại.', true);
             }
         };
 
         recognition.onend = () => {
-            const spoken = (finalTranscript || searchInput.value || '').trim().replace(/[.?!,]+$/g, '');
+            const combined = finalSegments.filter(Boolean).join(' ').trim();
+            const spoken = combined || pickBestVoiceTranscript(latestCandidates) || applyVoicePhoneticFixes(searchInput.value);
             stopListeningUi();
             if (spoken) {
                 searchInput.value = spoken;
@@ -1677,7 +1852,7 @@ function bindCommonHeaderSearch() {
                 return;
             }
             const matches = initInventoryCommon().filter(p => {
-                const hay = normalizeSearchText(`${p.name || ''} ${p.id || ''} ${p.brand || ''} ${p.origin || ''} ${p.category || ''} ${p.uses || ''}`);
+                const hay = normalizeSearchText(`${p.name || ''} ${p.id || ''} ${p.brand || ''} ${p.origin || ''} ${p.category || ''} ${p.uses || ''} ${p.description || ''}`);
                 return hay.includes(kw);
             }).slice(0, 6);
             if (matches.length === 0) {
@@ -1739,25 +1914,25 @@ function generateChatbotReplyHtml(rawInput) {
     const q = normalizeSearchText(rawInput);
 
     if (!q || /^(xin chao|chao|hi|hello|alo)$/.test(q)) {
-        return `Xin chào bạn! Mình là trợ lý hỗ trợ của <strong>${SITE_BRAND.name}</strong>. Bạn cần hỏi về mã giảm giá, phí giao hàng, đổi trả hay sản phẩm nào?`;
+        return `Chào bạn, <strong>${SITE_BRAND.name}</strong> có thể hỗ trợ gì về sản phẩm, mã giảm giá hay giao hàng?`;
     }
     if (/(voucher|ma giam|giam gia|khuyen mai|freeship)/.test(q)) {
-        return `Các mã giảm giá đang áp dụng:<br>• <strong>SUCKHOE10</strong>: Giảm 10% (tối đa 150K)<br>• <strong>NEWUSER30</strong>: Giảm 30K cho đơn đầu từ 200K<br>• <strong>FREESHIP30</strong>: Miễn phí ship đơn từ 250K<br>• <strong>GIAM50K</strong>: Giảm 50K đơn từ 500K`;
+        return `Mã giảm giá đang dùng được:<br>• <strong>SUCKHOE10</strong>: Giảm 10%, tối đa 150K<br>• <strong>NEWUSER30</strong>: Giảm 30K cho đơn đầu từ 200K<br>• <strong>FREESHIP30</strong>: Miễn phí ship đơn từ 250K<br>• <strong>GIAM50K</strong>: Giảm 50K đơn từ 500K`;
     }
     if (/(van chuyen|giao hang|phi ship|ship)/.test(q)) {
-        return `<strong>Phí vận chuyển:</strong> Miễn phí cho đơn từ <strong>500.000đ</strong>. Đơn dưới 500.000đ phí đồng giá <strong>30.000đ</strong> (giao 1–3 ngày).`;
+        return `<strong>Phí giao hàng:</strong> Miễn phí cho đơn từ <strong>500.000đ</strong>. Đơn dưới 500.000đ phí đồng giá <strong>30.000đ</strong>, giao 1–4 ngày tùy khu vực.`;
     }
     if (/(doi tra|hoan tien|bao hanh|chinh hang)/.test(q)) {
-        return `<strong>Chính sách đổi trả:</strong> Hỗ trợ đổi trả trong <strong>7 ngày</strong> nếu sản phẩm còn nguyên tem hoặc lỗi vận chuyển. Cam kết chính hãng 100%.`;
+        return `<strong>Đổi trả:</strong> Hỗ trợ trong <strong>7 ngày</strong> nếu còn nguyên tem niêm phong, giao nhầm hoặc móp vỡ khi vận chuyển.`;
     }
     if (/(thanh toan|chuyen khoan|vietqr|cod)/.test(q)) {
-        return `Cửa hàng hỗ trợ 2 hình thức: <strong>Thanh toán khi nhận hàng (COD)</strong> và <strong>Chuyển khoản ngân hàng VietQR</strong> (tự động xác nhận).`;
+        return `Cửa hàng nhận 2 cách thanh toán: <strong>COD</strong> khi nhận hàng và <strong>chuyển khoản VietQR</strong> tự động điền mã đơn.`;
     }
     if (/(lien he|hotline|so dien thoai|dia chi|tu van)/.test(q)) {
-        return `Bạn có thể liên hệ trực tiếp qua:<br>• Hotline: <a href="tel:${SITE_BRAND.phone}" class="fw-bold text-success">${SITE_BRAND.phone}</a><br>• Địa chỉ: ${SITE_BRAND.address}`;
+        return `Thông tin liên hệ cửa hàng:<br>• Hotline: <a href="tel:${SITE_BRAND.phone}" class="fw-bold text-success">0914 636 372</a><br>• Địa chỉ: 68 Phạm Ngũ Lão, Phường 1, TP. Trà Vinh`;
     }
 
-    return `Cảm ơn bạn đã nhắn tin! Bạn có thể xem nhanh sản phẩm liên quan tại <a href="${pageUrl('sanpham.html?q=' + encodeURIComponent(rawInput))}" class="fw-semibold text-success">Danh mục sản phẩm &rsaquo;</a> hoặc gọi hotline <a href="tel:${SITE_BRAND.phone}" class="fw-bold text-success">${SITE_BRAND.phone}</a> để được tư vấn trực tiếp.`;
+    return `Bạn xem nhanh kết quả cho từ khóa này tại <a href="${pageUrl('sanpham.html?q=' + encodeURIComponent(rawInput))}" class="fw-semibold text-success">Trang sản phẩm &rsaquo;</a> hoặc gọi <a href="tel:${SITE_BRAND.phone}" class="fw-bold text-success">0914 636 372</a> để được tư vấn trực tiếp.`;
 }
 
 function appendChatMessage(role, htmlContent) {
@@ -1794,7 +1969,7 @@ function toggleAnTamChatbot(forceState) {
 
 function initFloatingChatbot() {
     const page = (window.location.pathname.split('/').pop() || '').toLowerCase();
-    if (document.body.classList.contains('admin-page') || page === 'dangnhap.html' || document.getElementById('atmChatFab')) return;
+    if (document.body.classList.contains('admin-page') || page === 'dangnhap.html' || page === 'thanhtoan.html' || document.getElementById('atmChatFab')) return;
 
     const fab = document.createElement('button');
     fab.id = 'atmChatFab';
@@ -1813,8 +1988,8 @@ function initFloatingChatbot() {
     win.innerHTML = `
         <div class="atm-chat-header">
             <div>
-                <div class="fw-bold" style="font-size: 0.88rem;">Hỗ Trợ An Tâm Mart</div>
-                <div class="opacity-75" style="font-size: 11px;">Trực tuyến · Phản hồi tự động</div>
+                <div class="fw-bold" style="font-size: 0.88rem;">Hỗ trợ ${SITE_BRAND.name}</div>
+                <div class="opacity-75" style="font-size: 11px;">Giải đáp nhanh</div>
             </div>
             <button type="button" class="btn-close btn-close-white m-0" style="font-size: 0.72rem;" onclick="toggleAnTamChatbot(false)" aria-label="Đóng chat"></button>
         </div>
@@ -1823,10 +1998,10 @@ function initFloatingChatbot() {
             <button type="button" class="atm-chat-chip" onclick="sendChatbotMessage('Mã giảm giá')">Mã giảm giá</button>
             <button type="button" class="atm-chat-chip" onclick="sendChatbotMessage('Phí giao hàng')">Phí giao hàng</button>
             <button type="button" class="atm-chat-chip" onclick="sendChatbotMessage('Chính sách đổi trả')">Đổi trả</button>
-            <button type="button" class="atm-chat-chip" onclick="sendChatbotMessage('Liên hệ tư vấn')">Liên hệ</button>
+            <button type="button" class="atm-chat-chip" onclick="sendChatbotMessage('Liên hệ')">Liên hệ</button>
         </div>
         <form class="atm-chat-input-bar" onsubmit="event.preventDefault(); sendChatbotMessage();">
-            <input type="text" id="atmChatInput" placeholder="Nhập câu hỏi của bạn..." autocomplete="off">
+            <input type="text" id="atmChatInput" placeholder="Nhập câu hỏi..." autocomplete="off">
             <button type="submit" class="atm-chat-send-btn" aria-label="Gửi">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
             </button>
@@ -1836,7 +2011,7 @@ function initFloatingChatbot() {
     document.body.appendChild(fab);
     document.body.appendChild(win);
 
-    appendChatMessage('bot', `Xin chào! Bạn cần <strong>${SITE_BRAND.name}</strong> hỗ trợ thông tin gì ạ? Chọn nhanh câu hỏi bên dưới hoặc nhập tin nhắn nhé.`);
+    appendChatMessage('bot', `Chào bạn, bạn cần hỗ trợ về mã giảm giá, phí vận chuyển hay sản phẩm nào? Hãy chọn nhanh bên dưới hoặc nhắn trực tiếp.`);
 }
 
 document.addEventListener('DOMContentLoaded', function() {
