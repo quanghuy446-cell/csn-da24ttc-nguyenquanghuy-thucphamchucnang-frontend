@@ -205,3 +205,27 @@
     background: #f1f5f9;
     color: var(--primary-color);
 }
+
+@media (max-width: 575.98px) {
+    .auth-wrapper {
+        padding: 20px 12px;
+    }
+    .auth-box {
+        padding: 22px 18px;
+        border-radius: 14px;
+    }
+    .captcha-box {
+        flex-wrap: wrap;
+    }
+    .otp-inputs {
+        gap: 6px;
+    }
+    .otp-digit {
+        height: 44px;
+        font-size: 1.05rem;
+    }
+    .auth-role-btn {
+        font-size: 0.82rem;
+        padding: 8px 8px;
+    }
+}

@@ -1311,14 +1311,22 @@ function positionMegaMenu() {
     const sticky = document.querySelector('.sticky-top') || document.querySelector('.header-main');
     const cont = document.querySelector('.header-main .container');
     const topPos = sticky ? Math.max(60, Math.round(sticky.getBoundingClientRect().bottom)) : 110;
-    const panelW = Math.min(940, window.innerWidth - 24);
-    let leftPos = cont ? Math.round(cont.getBoundingClientRect().left) : 12;
-    if (leftPos + panelW > window.innerWidth - 12) {
-        leftPos = Math.max(12, window.innerWidth - panelW - 12);
-    }
     panel.style.top = (topPos + 4) + 'px';
-    panel.style.left = leftPos + 'px';
-    panel.style.width = panelW + 'px';
+    if (window.innerWidth < 768) {
+        panel.style.left = '';
+        panel.style.width = '';
+        const availH = Math.max(220, window.innerHeight - topPos - 20);
+        panel.style.maxHeight = availH + 'px';
+    } else {
+        const panelW = Math.min(940, window.innerWidth - 24);
+        let leftPos = cont ? Math.round(cont.getBoundingClientRect().left) : 12;
+        if (leftPos + panelW > window.innerWidth - 12) {
+            leftPos = Math.max(12, window.innerWidth - panelW - 12);
+        }
+        panel.style.left = leftPos + 'px';
+        panel.style.width = panelW + 'px';
+        panel.style.maxHeight = '';
+    }
     if (backdrop) backdrop.style.top = topPos + 'px';
 }
 

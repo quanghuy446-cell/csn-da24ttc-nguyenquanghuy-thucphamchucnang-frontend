@@ -1467,7 +1467,8 @@ footer.site-footer-modern .footer-bottom {
     .mega-menu-panel.open {
         flex-direction: column;
         height: auto;
-        max-height: 78vh;
+        max-height: calc(100vh - 150px);
+        max-height: calc(100dvh - 150px);
         left: 12px;
         right: 12px;
         width: auto;
@@ -1492,11 +1493,32 @@ footer.site-footer-modern .footer-bottom {
         padding: 8px 12px;
         border-left: none;
         border-radius: 8px;
+        font-size: 0.84rem;
     }
     .mega-menu-right {
         height: auto;
         flex: 1 1 auto;
         min-height: 0;
+    }
+    .mega-right-header {
+        padding: 10px 14px;
+    }
+    .mega-right-body {
+        padding: 12px 14px 16px;
+    }
+    .mega-prod-mini {
+        padding: 7px 6px;
+    }
+    .mega-prod-mini img {
+        height: 54px;
+        margin-bottom: 4px;
+    }
+    .mega-prod-mini-name {
+        font-size: 0.7rem;
+        line-height: 1.25;
+    }
+    .mega-prod-mini-price {
+        font-size: 0.74rem;
     }
 }
 
@@ -3842,6 +3864,19 @@ footer.site-footer-modern .footer-bottom {
     }
     footer.site-footer-modern .footer-links a {
         white-space: normal;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .voucher-ticket-stub {
+        width: 72px;
+        padding: 6px 4px;
+    }
+    .voucher-ticket-body {
+        padding: 8px 10px;
+    }
+    .voucher-ticket-val {
+        font-size: 0.8rem;
     }
 }
 

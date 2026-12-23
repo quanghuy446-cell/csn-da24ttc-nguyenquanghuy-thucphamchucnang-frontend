@@ -1275,3 +1275,50 @@ body.admin-page {
     color: #92400e;
     font-size: 0.82rem;
 }
+
+@media (max-width: 575.98px) {
+    #toastNotice {
+        left: 12px;
+        right: 12px;
+        min-width: 0;
+        max-width: none;
+    }
+    .admin-topbar {
+        padding: 0 12px;
+        gap: 8px;
+    }
+    .admin-topbar-sub {
+        display: none;
+    }
+    .admin-profile-chip {
+        padding: 4px 8px 4px 4px;
+        gap: 6px;
+        font-size: 0.78rem;
+    }
+    .admin-content {
+        padding: 14px 12px 28px;
+    }
+    .dash-kpi-big {
+        font-size: 1.38rem;
+    }
+    .dash-sparkline-box {
+        width: 100%;
+        height: 44px;
+        margin-top: 6px;
+    }
+    .dash-period-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        width: 100%;
+    }
+    .dash-period-btn {
+        flex: 1 1 auto;
+        padding: 5px 10px;
+        font-size: 0.76rem;
+        text-align: center;
+    }
+    .todo-strip-grid,
+    .mini-summary-grid {
+        gap: 8px;
+    }
+}
