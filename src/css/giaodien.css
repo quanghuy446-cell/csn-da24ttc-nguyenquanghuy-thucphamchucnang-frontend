@@ -1466,23 +1466,37 @@ footer.site-footer-modern .footer-bottom {
 @media (max-width: 767.98px) {
     .mega-menu-panel.open {
         flex-direction: column;
-        max-height: 80vh;
-        overflow-y: auto;
+        height: auto;
+        max-height: 78vh;
+        left: 12px;
+        right: 12px;
+        width: auto;
+        overflow: hidden;
     }
     .mega-menu-left {
         width: 100%;
+        height: auto;
+        flex: 0 0 auto;
         border-right: none;
         border-bottom: 2px solid var(--primary-color);
         flex-direction: row;
+        gap: 6px;
         overflow-x: auto;
-        padding: 6px;
+        overflow-y: hidden;
+        padding: 8px;
     }
     .mega-left-item {
         width: auto;
+        flex-shrink: 0;
         white-space: nowrap;
         padding: 8px 12px;
         border-left: none;
         border-radius: 8px;
+    }
+    .mega-menu-right {
+        height: auto;
+        flex: 1 1 auto;
+        min-height: 0;
     }
 }
 
