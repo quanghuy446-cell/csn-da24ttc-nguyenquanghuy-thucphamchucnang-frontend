@@ -1403,7 +1403,9 @@ function upgradeStorefrontNav() {
         const activeNavLink = navList.querySelector('.nav-link.active');
         if (activeNavLink && navList.scrollWidth > navList.clientWidth) {
             requestAnimationFrame(() => {
-                const targetLeft = activeNavLink.offsetLeft - (navList.clientWidth - activeNavLink.offsetWidth) / 2;
+                const navRect = navList.getBoundingClientRect();
+                const linkRect = activeNavLink.getBoundingClientRect();
+                const targetLeft = navList.scrollLeft + (linkRect.left - navRect.left) - (navList.clientWidth - linkRect.width) / 2;
                 navList.scrollLeft = Math.max(0, targetLeft);
             });
         }
