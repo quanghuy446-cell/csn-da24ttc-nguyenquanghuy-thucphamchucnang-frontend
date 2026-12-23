@@ -219,7 +219,7 @@ function applyFilters(resetPage = true) {
         return;
     }
 
-    grid.innerHTML = pageItems.map(item => renderProductCardHtml(item, { colClass: 'col-md-4 col-sm-6', onFavCb: '() => applyFilters(false)' })).join('');
+    grid.innerHTML = pageItems.map(item => renderProductCardHtml(item, { colClass: 'col-6 col-md-4', onFavCb: '() => applyFilters(false)' })).join('');
     renderPagination(filtered.length);
 }
 

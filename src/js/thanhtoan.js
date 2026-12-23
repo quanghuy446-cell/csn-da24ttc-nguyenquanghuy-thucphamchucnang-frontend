@@ -1,5 +1,7 @@
 if (localStorage.getItem('isLoggedIn') !== 'true') {
     window.location.href = `dangnhap.html?redirect=${encodeURIComponent(window.location.href)}`;
+} else if (localStorage.getItem('userRole') === 'admin') {
+    window.location.href = 'quantri.html';
 }
 
 const API_V2_BASE = 'https://provinces.open-api.vn/api/v2';
@@ -672,7 +674,6 @@ async function prefillCheckoutFromAccount() {
     const acc = getLoggedInAccountRecord();
     const loggedEmail = getCurrentUserEmail() || '';
     const loggedName = localStorage.getItem('username') || '';
-    const noteEl = document.getElementById('accountAutoFillNote');
 
     document.getElementById('cusName').value = (acc && acc.username) || loggedName || '';
     document.getElementById('cusEmail').value = (acc && acc.email) || loggedEmail || '';
@@ -692,16 +693,6 @@ async function prefillCheckoutFromAccount() {
             }
         } catch (_) {}
         syncLocHiddenInputs('self');
-    }
-
-    if (noteEl) {
-        if (acc && acc.phone && acc.street && acc.provinceCode) {
-            noteEl.className = 'alert alert-success py-2 px-3 small mb-3 rounded-3 border-0';
-            noteEl.textContent = 'Thông tin giao hàng đã được điền sẵn tự động từ tài khoản của bạn.';
-        } else {
-            noteEl.className = 'alert alert-warning py-2 px-3 small mb-3 rounded-3 border-0';
-            noteEl.textContent = 'Tài khoản chưa có đầy đủ số điện thoại hoặc địa chỉ. Vui lòng bổ sung bên dưới, hệ thống sẽ tự lưu cho lần mua sau.';
-        }
     }
 }
 
@@ -896,6 +887,10 @@ document.addEventListener('DOMContentLoaded', async function () {
 
 function submitOrder(skipBankModal = false) {
     hideCheckoutError();
+    if (typeof isAdminUser === 'function' && isAdminUser()) {
+        showCheckoutError('Tài khoản quản trị viên không thể thực hiện đặt hàng.');
+        return;
+    }
     if (cartItems.length === 0) {
         showCheckoutError('Giỏ hàng đang trống, vui lòng chọn sản phẩm trước khi đặt hàng.');
         return;

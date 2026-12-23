@@ -212,13 +212,83 @@
     }
 }
 @media (max-width: 767.98px) {
-    .detail-trust-bar,
+    .detail-title-row {
+        flex-wrap: wrap;
+        gap: 8px !important;
+    }
+    .detail-title-row #prodName {
+        width: 100%;
+        font-size: 1.15rem !important;
+        line-height: 1.38 !important;
+    }
+    .detail-title-row #btnDetailFav {
+        padding: 4px 12px !important;
+        font-size: 0.78rem;
+    }
+    .detail-img-stretch {
+        min-height: 220px;
+        padding: 14px;
+    }
+    .detail-img-stretch img {
+        max-height: 230px !important;
+    }
+    .detail-trust-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+    .detail-trust-item {
+        padding: 8px 9px;
+        gap: 8px;
+    }
+    .detail-trust-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+    }
+    .detail-trust-icon svg {
+        width: 15px;
+        height: 15px;
+    }
+    .detail-trust-title {
+        font-size: 11.5px;
+    }
+    .detail-trust-sub {
+        font-size: 10px;
+    }
+    #prodPrice {
+        font-size: 1.5rem !important;
+    }
+    #btnAddToCart,
+    #btnBuyNow {
+        padding: 10px 10px !important;
+        font-size: 0.86rem !important;
+    }
+    #prodInfoTabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    #prodInfoTabs::-webkit-scrollbar {
+        display: none;
+    }
+    #prodInfoTabs .nav-link {
+        white-space: nowrap;
+        font-size: 0.82rem;
+        padding: 8px 12px;
+    }
     .spec-policy-grid {
         grid-template-columns: 1fr;
-        gap: 18px;
+        gap: 16px;
     }
     .spec-kv-table th {
-        width: 135px;
+        width: 120px;
+        padding: 8px 10px;
+        font-size: 0.82rem;
+    }
+    .spec-kv-table td {
+        padding: 8px 10px;
+        font-size: 0.84rem;
     }
     .spec-ing-table td.ing-amount {
         width: auto;

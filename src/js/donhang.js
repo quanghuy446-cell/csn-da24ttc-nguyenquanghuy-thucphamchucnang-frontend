@@ -117,7 +117,7 @@ function renderOrders(keyword = '') {
         const cancelBtnHtml = canCancel
             ? `<button type="button" class="btn btn-outline-danger btn-sm fw-semibold" onclick="openCancelOrderModal(${ord.origIdx}, '${ord.code}')">Hủy đơn hàng</button>`
             : '';
-        const reorderBtnHtml = Array.isArray(ord.items) && ord.items.length > 0
+        const reorderBtnHtml = (userRole !== 'admin' && Array.isArray(ord.items) && ord.items.length > 0)
             ? `<button type="button" class="btn btn-success btn-sm fw-semibold" onclick="reorderItems(${ord.origIdx})">Mua lại</button>`
             : '';
 
@@ -267,6 +267,10 @@ function confirmCancelMyOrder() {
 }
 
 function reorderItems(origIdx) {
+    if (typeof isAdminUser === 'function' && isAdminUser()) {
+        showSiteToast('Tài khoản quản trị viên không thể thực hiện mua hàng.', true);
+        return;
+    }
     const orders = JSON.parse(localStorage.getItem('ordersList')) || [];
     const ord = orders[origIdx];
     if (!ord || !Array.isArray(ord.items) || ord.items.length === 0) return;

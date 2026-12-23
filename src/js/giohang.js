@@ -19,6 +19,18 @@ function renderCart() {
         renderCommonAuthHeader();
         return;
     }
+    if (typeof isAdminUser === 'function' && isAdminUser()) {
+        localStorage.setItem('cart_qty', 0);
+        cartContainer.innerHTML = `
+            <div class="col-12 text-center py-5 bg-white rounded border">
+                <h5 class="text-dark fw-bold mb-2">Tài khoản quản trị viên không sử dụng giỏ hàng</h5>
+                <p class="text-muted small mb-3">Tài khoản quản trị chỉ dùng để quản lý sản phẩm, đơn hàng và khách hàng, không thực hiện đặt mua hàng.</p>
+                <a href="quantri.html" class="btn btn-success fw-bold px-4">Về trang Quản trị</a>
+            </div>
+        `;
+        renderCommonAuthHeader();
+        return;
+    }
     let cartItems = getCartItems();
     const inventory = initInventoryCommon();
 

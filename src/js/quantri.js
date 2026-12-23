@@ -385,6 +385,7 @@ function renderSparklineChart(canvasId, prevInstance, labels, data, lineColor, f
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            animation: false,
             plugins: { legend: { display: false }, tooltip: { enabled: false } },
             scales: {
                 x: { display: false },
@@ -600,6 +601,7 @@ function renderRevenueTimeSeries(orders) {
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            animation: false,
             interaction: { mode: 'index', intersect: false },
             plugins: {
                 legend: { display: false },
@@ -853,6 +855,7 @@ function renderDashboardV2(inventory, orders, users, contacts) {
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    animation: false,
                     cutout: '68%',
                     plugins: { legend: { display: false } }
                 }

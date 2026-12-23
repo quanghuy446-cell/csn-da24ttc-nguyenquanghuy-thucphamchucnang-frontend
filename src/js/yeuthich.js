@@ -37,7 +37,7 @@ function renderFavorites() {
         return;
     }
 
-    grid.innerHTML = favItems.map(item => renderProductCardHtml(item, { colClass: 'col-md-3 col-sm-6', onFavCb: 'renderFavorites' })).join('');
+    grid.innerHTML = favItems.map(item => renderProductCardHtml(item, { colClass: 'col-6 col-md-3', onFavCb: 'renderFavorites' })).join('');
 }
 
 function addAllFavoritesToCart() {

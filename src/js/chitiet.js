@@ -169,6 +169,22 @@ if (prodStock <= 0) {
     statusEl.className = 'text-success fw-bold';
 }
 
+if (typeof isAdminUser === 'function' && isAdminUser()) {
+    btnAddToCart.disabled = true;
+    btnBuyNow.disabled = true;
+    btnMinus.disabled = true;
+    btnPlus.disabled = true;
+    inputQty.disabled = true;
+    const actionRow = btnAddToCart.parentElement;
+    if (actionRow && !document.getElementById('adminNoBuyNotice')) {
+        const notice = document.createElement('div');
+        notice.id = 'adminNoBuyNotice';
+        notice.className = 'alert alert-warning py-2 px-3 small mt-3 mb-0 rounded-3 border-0';
+        notice.innerHTML = 'Tài khoản quản trị viên chỉ xem thông tin sản phẩm, không thực hiện đặt mua hàng. <a href="quantri.html" class="fw-semibold text-success text-decoration-none">Về trang Quản trị</a>';
+        actionRow.insertAdjacentElement('afterend', notice);
+    }
+}
+
 btnMinus.addEventListener('click', () => {
     let val = parseInt(inputQty.value) || 1;
     if (val > 1) {
@@ -205,6 +221,10 @@ function handleDetailFavorite() {
 function saveToCart() {
     if (localStorage.getItem('isLoggedIn') !== 'true') {
         showLoginRequiredToast('Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng.');
+        return false;
+    }
+    if (typeof isAdminUser === 'function' && isAdminUser()) {
+        showSiteToast('Tài khoản quản trị viên không thể thực hiện mua hàng.', true);
         return false;
     }
     let addQty = parseInt(inputQty.value) || 1;
@@ -253,6 +273,10 @@ btnAddToCart.addEventListener('click', () => {
 btnBuyNow.addEventListener('click', () => {
     if (localStorage.getItem('isLoggedIn') !== 'true') {
         window.location.href = getLoginUrlWithRedirect();
+        return;
+    }
+    if (typeof isAdminUser === 'function' && isAdminUser()) {
+        showSiteToast('Tài khoản quản trị viên không thể thực hiện mua hàng.', true);
         return;
     }
     if (saveToCart()) {
@@ -406,7 +430,7 @@ function renderRelatedProducts() {
     const sameCat = inventory.filter(p => p.id !== prodId && p.category === currentProduct.category);
     const others = inventory.filter(p => p.id !== prodId && p.category !== currentProduct.category);
     const related = [...sameCat, ...others].slice(0, 4);
-    grid.innerHTML = related.map(item => renderProductCardHtml(item, { colClass: 'col-md-3 col-sm-6', onFavCb: 'renderRelatedProducts' })).join('');
+    grid.innerHTML = related.map(item => renderProductCardHtml(item, { colClass: 'col-6 col-md-3', onFavCb: 'renderRelatedProducts' })).join('');
 }
 
 function splitOutsideParens(str, delimiter) {

@@ -159,7 +159,7 @@ function renderFeaturedProducts() {
             viewAll.innerHTML = `Xem tất cả nhóm này &rarr;`;
         }
     }
-    grid.innerHTML = list.map(item => renderProductCardHtml(item, { colClass: 'col-md-3 col-sm-6', onFavCb: 'renderFeaturedProducts' })).join('');
+    grid.innerHTML = list.map(item => renderProductCardHtml(item, { colClass: 'col-6 col-md-3', onFavCb: 'renderFeaturedProducts' })).join('');
 }
 
 function renderSpotlightProducts() {
@@ -190,7 +190,7 @@ function renderHotDealsProducts() {
         .sort((a, b) => (parseInt(b.discountPercent) || 0) - (parseInt(a.discountPercent) || 0));
     const deduped = sorted.filter(p => !spotlightTop4Ids.has(p.id));
     const deals = (deduped.length >= 4 ? deduped : sorted).slice(0, 4);
-    grid.innerHTML = deals.map(item => renderProductCardHtml(item, { colClass: 'col-md-3 col-sm-6', onFavCb: 'renderHotDealsProducts' })).join('');
+    grid.innerHTML = deals.map(item => renderProductCardHtml(item, { colClass: 'col-6 col-md-3', onFavCb: 'renderHotDealsProducts' })).join('');
 }
 
 
@@ -245,6 +245,10 @@ function claimHomeVoucher(code) {
 }
 
 function useHomeVoucher(code) {
+    if (typeof isAdminUser === 'function' && isAdminUser()) {
+        showSiteToast('Tài khoản quản trị viên không thể thực hiện mua hàng.', true);
+        return;
+    }
     saveVoucherToWallet(code);
     setAppliedVoucherCode(code);
     const hasCart = getCartItems().length > 0;
@@ -261,7 +265,7 @@ function renderRecentlyViewed() {
         return;
     }
     section.style.display = 'block';
-    grid.innerHTML = recent.map(item => renderProductCardHtml(item, { colClass: 'col-md-3 col-sm-6', onFavCb: 'renderRecentlyViewed' })).join('');
+    grid.innerHTML = recent.map(item => renderProductCardHtml(item, { colClass: 'col-6 col-md-3', onFavCb: 'renderRecentlyViewed' })).join('');
 }
 
 let latestCoursePlan = null;
@@ -527,6 +531,10 @@ function updateCoursePlanner() {
 function addPlannedCourseToCart() {
     if (localStorage.getItem('isLoggedIn') !== 'true') {
         showSiteToast('Vui lòng đăng nhập để thêm liệu trình vào giỏ hàng!', true);
+        return;
+    }
+    if (typeof isAdminUser === 'function' && isAdminUser()) {
+        showSiteToast('Tài khoản quản trị viên không thể thực hiện mua hàng.', true);
         return;
     }
     if (!latestCoursePlan) return;

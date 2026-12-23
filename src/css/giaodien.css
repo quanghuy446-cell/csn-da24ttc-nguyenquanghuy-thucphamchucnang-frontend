@@ -3398,9 +3398,436 @@ footer.site-footer-modern .footer-bottom {
 @media (max-width: 991.98px) {
     .ck-sticky-sidebar {
         position: static;
+        max-height: none;
     }
     .ck-card {
         padding: 18px 16px;
+    }
+}
+
+/* ==========================================================================
+   MOBILE RESPONSIVE OVERHAUL (<= 767.98px — APP-STYLE COMPACT STOREFRONT)
+   ========================================================================== */
+@media (max-width: 767.98px) {
+    body {
+        overflow-x: clip;
+    }
+
+    main.container.my-4 {
+        margin-top: 12px !important;
+        margin-bottom: 20px !important;
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    /* 1. Compact 2-Row Mobile Header (Zero Clipping, Zero Bloat) */
+    .header-main {
+        padding: 8px 0 9px;
+    }
+    .header-main .container {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+    .header-main .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        --bs-gutter-x: 0.5rem;
+        row-gap: 8px;
+    }
+    .header-main .row > :first-child {
+        order: 1;
+        flex: 0 0 auto;
+        width: auto;
+        max-width: 55%;
+    }
+    .header-main #authContainer {
+        order: 2;
+        flex: 1 1 auto;
+        width: auto;
+        justify-content: flex-end !important;
+        gap: 6px !important;
+        min-width: 0;
+    }
+    .header-main .search-wrapper {
+        order: 3;
+        flex: 0 0 100%;
+        width: 100%;
+        max-width: 100%;
+    }
+
+    /* Compact Mobile Logo */
+    .logo-text {
+        gap: 6px;
+    }
+    .brand-logo-mark svg {
+        width: 34px;
+        height: 34px;
+    }
+    .brand-logo-name {
+        font-size: 0.98rem;
+        line-height: 1.1;
+    }
+    .brand-logo-sub {
+        font-size: 0.54rem;
+        letter-spacing: 0.05em;
+    }
+
+    /* Compact Header Action Icons (Fav, Cart, Account) */
+    .header-fav-pill,
+    .header-cart-pill {
+        position: relative;
+        height: 36px;
+        min-width: 36px;
+        padding: 0 9px;
+        gap: 4px;
+        border-radius: 999px;
+    }
+    .header-fav-pill > span:not(.header-fav-count),
+    .header-cart-pill > span:not(.header-cart-count) {
+        display: none;
+    }
+    .header-fav-count,
+    .header-cart-count {
+        min-width: 17px;
+        height: 17px;
+        padding: 0 4px;
+        font-size: 0.66rem;
+    }
+    .account-dropdown-btn {
+        height: 36px;
+        width: 36px;
+        padding: 0;
+        justify-content: center;
+        gap: 0;
+    }
+    .account-dropdown-btn .account-name,
+    .account-dropdown-btn::after {
+        display: none !important;
+    }
+    .account-avatar {
+        width: 28px;
+        height: 28px;
+        font-size: 0.78rem;
+    }
+    #authContainer > a.btn.btn-success {
+        height: 34px;
+        padding: 0 12px !important;
+        font-size: 0.78rem;
+        gap: 5px !important;
+    }
+
+    /* Compact Search Bar + Icon-Only Mega Menu Trigger */
+    .mega-trigger-btn {
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        justify-content: center;
+        border-radius: 10px;
+    }
+    .mega-trigger-btn span {
+        display: none;
+    }
+    .voice-input-wrap {
+        margin-right: 6px;
+    }
+    .header-main .form-control {
+        height: 38px;
+        font-size: 0.84rem;
+        padding-left: 13px;
+        padding-right: 34px;
+        border-radius: 10px;
+    }
+    .voice-search-btn {
+        width: 28px;
+        height: 28px;
+        right: 4px;
+    }
+    .header-main .btn-success {
+        height: 38px;
+        padding: 0 13px !important;
+        font-size: 0.82rem;
+        border-radius: 10px;
+    }
+
+    /* Slim Horizontal Scroll Nav Bar */
+    .nav-menu .container {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+    .nav-menu .nav {
+        padding: 3px 0;
+        gap: 2px;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    .nav-menu .nav::-webkit-scrollbar {
+        display: none;
+    }
+    .nav-menu .nav-link {
+        padding: 6px 10px !important;
+        font-size: 0.78rem;
+        border-radius: 999px;
+    }
+
+    /* 2. Clean Hero Banner (No Overlapping Arrows, Crisp Typography) */
+    #mainBannerCarousel {
+        border-radius: 14px !important;
+        margin-bottom: 12px !important;
+    }
+    #mainBannerCarousel .carousel-control-prev,
+    #mainBannerCarousel .carousel-control-next {
+        display: none;
+    }
+    .hero-photo-slide {
+        min-height: 215px;
+        padding: 16px 0 30px;
+    }
+    .hero-photo-scrim {
+        background: linear-gradient(135deg, rgba(11, 59, 45, 0.9) 0%, rgba(15, 76, 58, 0.72) 65%, rgba(15, 76, 58, 0.45) 100%);
+    }
+    .hero-photo-content {
+        padding: 0 16px;
+        max-width: 100%;
+    }
+    .hero-badge {
+        font-size: 0.64rem;
+        padding: 4px 10px;
+        margin-bottom: 8px !important;
+    }
+    .hero-photo-content h2 {
+        font-size: 1.12rem;
+        line-height: 1.3;
+        margin-bottom: 6px !important;
+    }
+    .hero-photo-content p {
+        font-size: 0.78rem;
+        line-height: 1.45;
+        margin-bottom: 12px !important;
+    }
+    .hero-photo-content .btn {
+        padding: 6px 13px !important;
+        font-size: 0.76rem !important;
+    }
+    #mainBannerCarousel .carousel-indicators {
+        margin-bottom: 6px;
+    }
+
+    /* 3. Compact 2x2 Trust Strip */
+    .home-trust-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px;
+        padding: 10px;
+        border-radius: 12px;
+        margin-bottom: 18px !important;
+    }
+    .home-trust-item {
+        padding: 3px 4px;
+        gap: 7px;
+        border-right: none;
+    }
+    .home-trust-dot {
+        width: 28px;
+        height: 28px;
+        font-size: 0.8rem;
+        border-radius: 8px;
+    }
+    .home-trust-item strong {
+        font-size: 0.75rem;
+        line-height: 1.2;
+    }
+    .home-trust-item > div > span {
+        font-size: 0.66rem;
+        line-height: 1.25;
+    }
+
+    /* 4. Sections, 2-Column Product Cards & Sliders */
+    .home-open-section,
+    .home-deals-showcase {
+        margin-bottom: 24px !important;
+    }
+    .home-open-head {
+        margin-bottom: 10px;
+        gap: 6px;
+    }
+    .home-title-accent {
+        height: 22px;
+    }
+    .home-open-title {
+        font-size: 1.02rem;
+    }
+    .home-open-sub {
+        font-size: 0.74rem;
+    }
+    .home-view-all-link {
+        font-size: 0.76rem;
+        padding: 4px 8px;
+    }
+    .home-deals-showcase {
+        padding: 14px 12px 16px;
+        border-radius: 16px;
+    }
+
+    /* Tight 2-column grid gutters */
+    #hotDealsProductsGrid,
+    #featuredProductsGrid,
+    #recentlyViewedGrid,
+    #relatedProductsGrid,
+    #productList,
+    #favoritesGrid {
+        --bs-gutter-x: 0.625rem;
+        --bs-gutter-y: 0.625rem;
+    }
+
+    /* Compact Mobile Product Cards */
+    .product-card {
+        padding: 9px;
+        border-radius: 12px;
+    }
+    .product-img-wrap {
+        height: 136px;
+        padding: 8px;
+        border-radius: 10px;
+        margin-bottom: 8px;
+    }
+    .product-card img {
+        max-height: 120px;
+    }
+    .product-card-meta-top {
+        font-size: 0.66rem;
+        margin-bottom: 2px;
+    }
+    .product-name {
+        font-size: 0.8rem;
+        line-height: 1.35;
+        margin-bottom: 5px;
+        min-height: 2.7em;
+    }
+    .product-price-main,
+    .product-price-sale {
+        font-size: 0.94rem;
+    }
+    .product-price-old-row {
+        font-size: 0.72rem;
+        gap: 4px;
+    }
+    .product-card .border-top.small {
+        font-size: 0.7rem !important;
+        margin-top: 6px !important;
+        padding-top: 6px !important;
+    }
+    .btn-wishlist {
+        top: 4px;
+        right: 4px;
+        width: 28px;
+        height: 28px;
+        font-size: 1.18rem;
+    }
+    .btn-card-cart {
+        right: 6px;
+        bottom: 6px;
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+    }
+    .btn-card-cart svg {
+        width: 16px;
+        height: 16px;
+    }
+    .card-cart-badge {
+        min-width: 17px;
+        height: 17px;
+        font-size: 0.64rem;
+        top: -5px;
+        right: -5px;
+    }
+    .new-launch-badge {
+        top: 6px;
+        left: 6px;
+        font-size: 0.6rem;
+        padding: 2px 7px;
+    }
+
+    /* Horizontal Sliders: 2 cards + peek, clean touch swipe without arrow clutter */
+    .home-slider-track {
+        gap: 10px;
+        padding: 2px 2px 8px;
+    }
+    .home-slider-item {
+        flex: 0 0 47.5%;
+    }
+    .home-slider-arrow {
+        display: none;
+    }
+    .home-voucher-item {
+        flex: 0 0 232px;
+    }
+    .home-prod-tab {
+        padding: 6px 12px;
+        font-size: 0.78rem;
+    }
+
+    /* Course Planner & White Cards */
+    .wellness-finder-box {
+        padding: 16px 14px;
+        border-radius: 16px;
+    }
+    .bg-white.p-4.rounded-4 {
+        padding: 16px 14px !important;
+        border-radius: 14px !important;
+    }
+    .breadcrumb {
+        padding: 6px 12px;
+        font-size: 0.76rem;
+        margin-bottom: 12px;
+        border-radius: 12px;
+    }
+
+    /* 5. Compact Floating Chatbot & Back-to-Top */
+    .atm-chat-fab {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        justify-content: center;
+        right: 14px;
+        bottom: 16px;
+        box-shadow: 0 8px 20px rgba(15, 76, 58, 0.34);
+    }
+    .atm-chat-fab span {
+        display: none;
+    }
+    .atm-chat-window {
+        right: 12px;
+        left: 12px;
+        width: auto;
+        max-width: none;
+        bottom: 70px;
+        height: 66vh;
+    }
+    .back-to-top-btn {
+        right: 17px;
+        bottom: 70px;
+        width: 38px;
+        height: 38px;
+        font-size: 1rem;
+    }
+    .site-toast,
+    .cart-added-popup {
+        top: 12px;
+        right: 12px;
+        left: 12px;
+        width: auto;
+        max-width: none;
+        min-width: 0;
+    }
+
+    /* 6. Compact Footer */
+    footer.site-footer-modern {
+        margin-top: 36px;
+        padding-top: 28px !important;
+    }
+    footer.site-footer-modern .footer-links a {
+        white-space: normal;
     }
 }
 

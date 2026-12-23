@@ -122,15 +122,23 @@ body.admin-page {
     background-color: rgba(255, 255, 255, 0.1);
 }
 
-.admin-sidebar .nav-link.active {
-    color: #0b3a2c;
-    background: linear-gradient(135deg, #ffffff 0%, #eef8f3 100%);
+.admin-sidebar .nav-link.active,
+.admin-sidebar .nav-link.active:hover,
+.admin-sidebar .nav-link.active:focus {
+    color: #0b3a2c !important;
+    --bs-nav-link-color: #0b3a2c;
+    --bs-nav-link-hover-color: #0b3a2c;
+    background: linear-gradient(135deg, #ffffff 0%, #eef8f3 100%) !important;
     font-weight: 700;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
 }
 
+.admin-sidebar .nav-link.active span:not(.badge) {
+    color: #0b3a2c !important;
+}
+
 .admin-sidebar .nav-link.active i {
-    color: var(--admin-primary);
+    color: var(--admin-primary) !important;
     opacity: 1;
 }
 
