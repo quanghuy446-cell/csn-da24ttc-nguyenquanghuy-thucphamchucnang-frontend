@@ -1400,6 +1400,13 @@ function upgradeStorefrontNav() {
             <li class="nav-item"><a class="nav-link ${activeCat === 'Mẹ bầu và Em bé' ? 'active' : ''}" href="${pageUrl('sanpham.html?cat=' + encodeURIComponent('Mẹ bầu và Em bé'))}">Mẹ bầu và Em bé</a></li>
             <li class="nav-item"><a class="nav-link ${page === 'lienhe.html' ? 'active' : ''}" href="${pageUrl('lienhe.html')}">Liên Hệ</a></li>
         `;
+        const activeNavLink = navList.querySelector('.nav-link.active');
+        if (activeNavLink && navList.scrollWidth > navList.clientWidth) {
+            requestAnimationFrame(() => {
+                const targetLeft = activeNavLink.offsetLeft - (navList.clientWidth - activeNavLink.offsetWidth) / 2;
+                navList.scrollLeft = Math.max(0, targetLeft);
+            });
+        }
     }
 
     if (!document.getElementById('storeMegaMenuPanel')) {
