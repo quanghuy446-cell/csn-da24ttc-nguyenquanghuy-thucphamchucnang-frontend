@@ -147,3 +147,11 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+.DS_Store
+**/.DS_Store
+~$*
+
+# Python bytecode
+__pycache__/
+*.py[cod]

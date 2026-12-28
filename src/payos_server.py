@@ -4,7 +4,7 @@ Local static + payOS VietQR bridge server for An Tam Mart.
 Zero external dependencies (Python 3 stdlib only).
 
 Usage:
-    python3 payos_server.py
+    python3 src/payos_server.py
 Then open:
     http://localhost:8000/src/html/thanhtoan.html
 """
@@ -21,7 +21,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENV_FILE = os.path.join(ROOT_DIR, ".env.payos")
 PAYOS_BASE = "https://api-merchant.payos.vn"
 PORT = int(os.environ.get("PORT", "8000"))
